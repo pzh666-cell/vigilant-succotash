@@ -1,0 +1,3384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111c">
+  <meta name="description" content="可自由调节颜色、尺寸、灯光和飘雪效果的圣诞树展示网页，内置离线圣诞音乐。">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="圣诞树工坊">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>圣诞树工坊 · 自由配色与尺寸调节</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111c;
+      --bg-soft: #0d1a28;
+      --panel: rgba(13, 27, 41, 0.86);
+      --panel-solid: #0d1b29;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f7f8;
+      --muted: #8fa2b5;
+      --muted-strong: #b7c4cf;
+      --gold: #ffd16a;
+      --gold-deep: #e9a92f;
+      --gold-soft: rgba(255, 209, 106, 0.14);
+      --green: #67e0a3;
+      --danger: #ff8f8f;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+      --radius: 24px;
+      --font: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 16% 12%, rgba(30, 101, 119, 0.2), transparent 34%),
+        radial-gradient(circle at 86% 82%, rgba(151, 96, 31, 0.15), transparent 38%),
+        linear-gradient(145deg, #091522 0%, var(--bg) 48%, #050c14 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .ambient {
+      position: fixed;
+      z-index: 0;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(10px);
+      opacity: 0.45;
+    }
+
+    .ambient-one {
+      top: -250px;
+      left: 32%;
+      background: radial-gradient(circle, rgba(56, 157, 154, 0.16), transparent 68%);
+    }
+
+    .ambient-two {
+      right: -260px;
+      bottom: -240px;
+      background: radial-gradient(circle, rgba(255, 190, 80, 0.14), transparent 68%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 82px;
+      padding: 14px 26px 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      color: #17210f;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 15px;
+      background:
+        radial-gradient(circle at 35% 25%, #fff4bf 0 8%, transparent 9%),
+        linear-gradient(145deg, #ffdd7b, #e9a62e);
+      box-shadow: 0 12px 28px rgba(237, 173, 54, 0.22), inset 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .brand-mark svg {
+      width: 27px;
+      height: 27px;
+      stroke: currentColor;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(19px, 2vw, 24px);
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+    }
+
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      color: var(--muted-strong);
+      font-size: 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(10, 22, 34, 0.58);
+      backdrop-filter: blur(12px);
+    }
+
+    .top-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(103, 224, 163, 0.1);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(350px, 392px);
+      gap: 18px;
+      min-height: 0;
+      padding: 0 22px 22px;
+    }
+
+    .stage-wrap {
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 340px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: #071727;
+      box-shadow: var(--shadow), inset 0 1px rgba(255, 255, 255, 0.06);
+      isolation: isolate;
+    }
+
+    .stage-shell::after {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: inherit;
+      content: "";
+      pointer-events: none;
+    }
+
+    #treeCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
+
+    .stage-meta {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      background: rgba(4, 12, 22, 0.34);
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .stage-meta .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 11px rgba(103, 224, 163, 0.9);
+      animation: livePulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+      }
+    }
+
+    .music-toggle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 6px 11px 6px 7px;
+      color: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      background: rgba(4, 12, 22, 0.48);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .music-toggle:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(9, 22, 35, 0.74);
+      transform: translateY(-1px);
+    }
+
+    .music-toggle:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .music-toggle.is-playing {
+      border-color: rgba(255, 209, 106, 0.46);
+      background: rgba(37, 31, 18, 0.72);
+      box-shadow: 0 9px 28px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(255, 209, 106, 0.07);
+    }
+
+    .music-icon {
+      display: grid;
+      flex: 0 0 auto;
+      width: 29px;
+      height: 29px;
+      place-items: center;
+      color: #1c2413;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffe38f, #eeb03b);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .music-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .music-copy {
+      display: grid;
+      gap: 1px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .music-copy strong {
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .music-copy small {
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.03em;
+    }
+
+    .music-toggle.is-playing .music-copy small {
+      color: #f4d381;
+    }
+
+    .music-eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 13px;
+      height: 14px;
+      opacity: 0.42;
+    }
+
+    .music-eq i {
+      display: block;
+      width: 2px;
+      height: 5px;
+      border-radius: 2px;
+      background: currentColor;
+      transform-origin: center bottom;
+    }
+
+    .music-eq i:nth-child(2) {
+      height: 10px;
+    }
+
+    .music-eq i:nth-child(3) {
+      height: 7px;
+    }
+
+    .music-toggle.is-playing .music-eq {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    .music-toggle.is-playing .music-eq i {
+      animation: musicEqualizer 780ms ease-in-out infinite alternate;
+    }
+
+    .music-toggle.is-playing .music-eq i:nth-child(2) {
+      animation-delay: -420ms;
+      animation-duration: 620ms;
+    }
+
+    .music-toggle.is-playing .music-eq i:nth-child(3) {
+      animation-delay: -180ms;
+      animation-duration: 880ms;
+    }
+
+    @keyframes musicEqualizer {
+      from {
+        transform: scaleY(0.34);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    .present-bar {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(18px, env(safe-area-inset-right));
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .present-bar button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(4, 11, 19, 0.64);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+    }
+
+    .present-bar button:hover {
+      background: rgba(12, 25, 38, 0.84);
+    }
+
+    .present-bar kbd {
+      padding: 2px 6px;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: inherit;
+      font-size: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-shell:fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      min-height: 100vh;
+      border: 0;
+      border-radius: 0;
+      background: #030a12;
+    }
+
+    .stage-shell:fullscreen::after {
+      border: 0;
+      border-radius: 0;
+    }
+
+    .stage-shell:fullscreen .stage-meta,
+    .stage-shell.presenting .stage-meta {
+      opacity: 0;
+    }
+
+    .stage-shell:fullscreen .music-toggle,
+    .stage-shell.presenting .music-toggle {
+      right: max(152px, calc(env(safe-area-inset-right) + 140px));
+      opacity: 0.58;
+      transition: opacity 180ms ease, border-color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+
+    .stage-shell:fullscreen:hover .music-toggle,
+    .stage-shell.presenting:hover .music-toggle {
+      opacity: 1;
+    }
+
+    .stage-shell:fullscreen .present-bar,
+    .stage-shell.presenting .present-bar {
+      opacity: 0.45;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .stage-shell:fullscreen:hover .present-bar,
+    .stage-shell.presenting:hover .present-bar {
+      opacity: 1;
+    }
+
+    .stage-shell.presenting {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+      background: #030a12;
+    }
+
+    .panel {
+      position: relative;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(19, 39, 57, 0.42), transparent 150px),
+        var(--panel);
+      box-shadow: var(--shadow), inset 0 1px rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(22px);
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+      scrollbar-width: thin;
+    }
+
+    .panel::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .panel::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      background-clip: padding-box;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 20px 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .subtle-note {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .section {
+      padding: 16px 20px 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section:first-of-type {
+      border-top: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .section-index {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 209, 106, 0.22);
+      border-radius: 8px;
+      background: var(--gold-soft);
+    }
+
+    .section h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .section-hint {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 9px 9px;
+      color: var(--muted-strong);
+      font-size: 11px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .preset:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.055);
+      transform: translateY(-1px);
+    }
+
+    .preset.active {
+      color: #fff;
+      border-color: rgba(255, 209, 106, 0.52);
+      background: rgba(255, 209, 106, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(255, 209, 106, 0.08);
+    }
+
+    .preset-dot {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.08);
+    }
+
+    .preset span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .slider-control + .slider-control {
+      margin-top: 15px;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .control-label label {
+      color: var(--muted-strong);
+      font-size: 12px;
+    }
+
+    .control-value {
+      min-width: 42px;
+      color: var(--gold);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 18px;
+      margin: 0;
+      outline: none;
+      background: transparent;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg, var(--gold) 0 var(--range-progress, 50%), rgba(255, 255, 255, 0.12) var(--range-progress, 50%) 100%);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      margin-top: -6px;
+      border: 3px solid #172637;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 209, 106, 0.2);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 3px solid #172637;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(255, 209, 106, 0.3);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .color-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      padding: 8px 9px 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.025);
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .color-control:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .color-control:focus-within {
+      border-color: rgba(255, 209, 106, 0.48);
+    }
+
+    .color-copy {
+      display: grid;
+      min-width: 0;
+      gap: 3px;
+    }
+
+    .color-copy strong {
+      font-size: 12px;
+      font-weight: 550;
+    }
+
+    .color-copy code {
+      overflow: hidden;
+      color: var(--muted);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 0.03em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+
+    input[type="color"] {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      padding: 2px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: 0;
+      border-radius: 7px;
+    }
+
+    input[type="color"]::-moz-color-swatch {
+      border: 0;
+      border-radius: 7px;
+    }
+
+    input[type="color"]:focus-visible {
+      box-shadow: 0 0 0 3px rgba(255, 209, 106, 0.25);
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px 9px 12px;
+      color: var(--muted-strong);
+      font-size: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-wide {
+      grid-column: 1 / -1;
+    }
+
+    .toggle input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-track {
+      position: relative;
+      flex: 0 0 auto;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 180ms ease;
+    }
+
+    .toggle-track::after {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #cbd5dc;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      content: "";
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: rgba(255, 209, 106, 0.52);
+    }
+
+    .toggle input:checked + .toggle-track::after {
+      background: var(--gold);
+      transform: translateX(14px);
+    }
+
+    .toggle input:focus-visible + .toggle-track {
+      box-shadow: 0 0 0 3px rgba(255, 209, 106, 0.24);
+    }
+
+    .action-area {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      padding: 14px 20px 20px;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(13, 27, 41, 0.84), #0d1b29 42%);
+      backdrop-filter: blur(18px);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    .btn:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.085);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .btn:focus-visible,
+    .preset:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn svg {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      min-height: 46px;
+      color: #1c2413;
+      border-color: rgba(255, 255, 255, 0.34);
+      background: linear-gradient(135deg, #ffe18a, #efae38);
+      box-shadow: 0 11px 26px rgba(231, 163, 43, 0.2), inset 0 1px rgba(255, 255, 255, 0.55);
+    }
+
+    #installBtn {
+      grid-column: 1 / -1;
+    }
+
+    .btn-primary:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, #ffe89e, #f5b948);
+      box-shadow: 0 14px 32px rgba(231, 163, 43, 0.27), inset 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: calc(100vw - 32px);
+      padding: 11px 16px;
+      color: #fff;
+      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      background: rgba(8, 18, 29, 0.94);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(255, 209, 106, 0.6);
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 350px;
+        gap: 14px;
+        padding: 0 14px 14px;
+      }
+
+      .topbar {
+        min-height: 72px;
+        padding: 11px 18px 10px;
+      }
+
+      .panel-header,
+      .section {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .action-area {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        overflow: hidden;
+      }
+
+      .topbar {
+        min-height: 64px;
+        padding: 9px 12px 8px;
+      }
+
+      .brand {
+        gap: 9px;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+      }
+
+      .brand-mark svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .brand h1 {
+        font-size: 18px;
+      }
+
+      .brand p {
+        margin-top: 3px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+      }
+
+      .top-badge:first-child {
+        display: none;
+      }
+
+      .top-badge {
+        padding: 6px 9px;
+        font-size: 10px;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(290px, 52dvh) minmax(0, 1fr);
+        gap: 10px;
+        padding: 0 9px max(9px, env(safe-area-inset-bottom));
+      }
+
+      .stage-shell {
+        min-height: 290px;
+        border-radius: 21px;
+      }
+
+      .music-toggle {
+        top: 12px;
+        right: 12px;
+      }
+
+      .panel {
+        width: 100%;
+        min-width: 0;
+        border-radius: 20px;
+      }
+
+      .panel-header {
+        padding-top: 15px;
+        padding-bottom: 11px;
+      }
+
+      .section {
+        padding-top: 14px;
+        padding-bottom: 15px;
+      }
+
+      .preset-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .action-area {
+        position: static;
+        padding-top: 11px;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .top-badges {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-rows: minmax(275px, 49dvh) minmax(0, 1fr);
+      }
+
+      .stage-shell {
+        min-height: 275px;
+      }
+
+      .preset {
+        padding: 8px 7px;
+      }
+
+      .preset-dot {
+        width: 17px;
+        height: 17px;
+      }
+
+      .preset span:last-child {
+        font-size: 10px;
+      }
+
+      .color-grid {
+        gap: 7px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M16 4l4.2 7.1 7.8 1.1-5.7 5.5 1.4 7.8L16 21.9 8.3 25.5 9.7 17.7 4 12.2l7.8-1.1L16 4z"/>
+            <path d="M16 9v9M11.7 13.5h8.6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>圣诞树工坊</h1>
+          <p>自由配色 · 尺寸调节 · 实时渲染</p>
+        </div>
+      </div>
+      <div class="top-badges" aria-label="软件特性">
+        <span class="top-badge">离线可用</span>
+        <span class="top-badge"><span class="dot"></span>实时预览</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-wrap" aria-label="圣诞树展示区">
+        <div class="stage-shell" id="stageShell">
+          <canvas id="treeCanvas" aria-label="可自由调节颜色和大小的圣诞树"></canvas>
+          <div class="stage-meta"><span class="live-dot"></span>实时预览</div>
+          <button class="music-toggle" id="musicToggleButton" type="button" aria-pressed="false" title="播放或暂停圣诞音乐">
+            <span class="music-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            </span>
+            <span class="music-copy">
+              <strong>圣诞音乐</strong>
+              <small id="musicButtonStatus">点击播放</small>
+            </span>
+            <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+          <div class="present-bar">
+            <button type="button" id="exitPresentBtn">
+              <span>退出展示</span>
+              <kbd>Esc</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="圣诞树设置面板">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">DESIGN STUDIO</p>
+            <h2>外观设置</h2>
+          </div>
+          <span class="subtle-note">所有调整即时生效</span>
+        </div>
+
+        <section class="section" aria-labelledby="presetTitle">
+          <div class="section-heading">
+            <span class="section-index">01</span>
+            <h3 id="presetTitle">主题配色</h3>
+            <span class="section-hint">一键切换</span>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </section>
+
+        <section class="section" aria-labelledby="sizeTitle">
+          <div class="section-heading">
+            <span class="section-index">02</span>
+            <h3 id="sizeTitle">尺寸造型</h3>
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="treeHeight">圣诞树高度</label>
+              <output class="control-value" id="treeHeightValue" for="treeHeight">88%</output>
+            </div>
+            <input id="treeHeight" data-state="treeHeight" type="range" min="35" max="100" step="1" aria-label="圣诞树高度">
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="treeWidth">树冠宽度</label>
+              <output class="control-value" id="treeWidthValue" for="treeWidth">100%</output>
+            </div>
+            <input id="treeWidth" data-state="treeWidth" type="range" min="65" max="135" step="1" aria-label="树冠宽度">
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="colorTitle">
+          <div class="section-heading">
+            <span class="section-index">03</span>
+            <h3 id="colorTitle">自由配色</h3>
+            <span class="section-hint">点击色块取色</span>
+          </div>
+          <div class="color-grid">
+            <label class="color-control" for="treeColor">
+              <span class="color-copy"><strong>树冠颜色</strong><code id="treeColorValue">#16845B</code></span>
+              <input id="treeColor" data-state="treeColor" type="color" aria-label="树冠颜色">
+            </label>
+            <label class="color-control" for="starColor">
+              <span class="color-copy"><strong>星星颜色</strong><code id="starColorValue">#FFD15C</code></span>
+              <input id="starColor" data-state="starColor" type="color" aria-label="星星颜色">
+            </label>
+            <label class="color-control" for="ornamentColor">
+              <span class="color-copy"><strong>装饰球颜色</strong><code id="ornamentColorValue">#DD3E48</code></span>
+              <input id="ornamentColor" data-state="ornamentColor" type="color" aria-label="装饰球颜色">
+            </label>
+            <label class="color-control" for="lightColor">
+              <span class="color-copy"><strong>灯串颜色</strong><code id="lightColorValue">#FFE08A</code></span>
+              <input id="lightColor" data-state="lightColor" type="color" aria-label="灯串颜色">
+            </label>
+            <label class="color-control" for="trunkColor">
+              <span class="color-copy"><strong>树干颜色</strong><code id="trunkColorValue">#7C4A2D</code></span>
+              <input id="trunkColor" data-state="trunkColor" type="color" aria-label="树干颜色">
+            </label>
+            <label class="color-control" for="backgroundTop">
+              <span class="color-copy"><strong>背景上方</strong><code id="backgroundTopValue">#071C2D</code></span>
+              <input id="backgroundTop" data-state="backgroundTop" type="color" aria-label="背景上方颜色">
+            </label>
+            <label class="color-control" for="backgroundBottom">
+              <span class="color-copy"><strong>背景下方</strong><code id="backgroundBottomValue">#020711</code></span>
+              <input id="backgroundBottom" data-state="backgroundBottom" type="color" aria-label="背景下方颜色">
+            </label>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="atmosphereTitle">
+          <div class="section-heading">
+            <span class="section-index">04</span>
+            <h3 id="atmosphereTitle">灯光氛围</h3>
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="lightIntensity">灯光亮度</label>
+              <output class="control-value" id="lightIntensityValue" for="lightIntensity">78%</output>
+            </div>
+            <input id="lightIntensity" data-state="lightIntensity" type="range" min="0" max="100" step="1" aria-label="灯光亮度">
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="ornamentCount">装饰球数量</label>
+              <output class="control-value" id="ornamentCountValue" for="ornamentCount">18 个</output>
+            </div>
+            <input id="ornamentCount" data-state="ornamentCount" type="range" min="0" max="36" step="1" aria-label="装饰球数量">
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="snowDensity">飘雪密度</label>
+              <output class="control-value" id="snowDensityValue" for="snowDensity">55%</output>
+            </div>
+            <input id="snowDensity" data-state="snowDensity" type="range" min="0" max="100" step="1" aria-label="飘雪密度">
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="glowStrength">光芒强度</label>
+              <output class="control-value" id="glowStrengthValue" for="glowStrength">65%</output>
+            </div>
+            <input id="glowStrength" data-state="glowStrength" type="range" min="0" max="100" step="1" aria-label="光芒强度">
+          </div>
+
+          <div class="slider-control">
+            <div class="control-label">
+              <label for="musicVolume">音乐音量</label>
+              <output class="control-value" id="musicVolumeValue" for="musicVolume">55%</output>
+            </div>
+            <input id="musicVolume" data-state="musicVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量">
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle">
+              <span>灯串</span>
+              <input id="showLights" data-state="showLights" type="checkbox">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="toggle">
+              <span>树顶星星</span>
+              <input id="showStar" data-state="showStar" type="checkbox">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="toggle">
+              <span>飘雪</span>
+              <input id="showSnow" data-state="showSnow" type="checkbox">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="toggle">
+              <span>动态闪烁</span>
+              <input id="twinkle" data-state="twinkle" type="checkbox">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="toggle toggle-wide">
+              <span>圣诞音乐 · Jingle Bells</span>
+              <input id="musicToggle" type="checkbox">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <div class="action-area">
+          <div class="action-grid">
+            <button class="btn" type="button" id="randomBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              随机装扮
+            </button>
+            <button class="btn" type="button" id="downloadBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+              保存图片
+            </button>
+            <button class="btn" type="button" id="resetBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg>
+              恢复默认
+            </button>
+            <button class="btn" type="button" id="copyBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              复制配色
+            </button>
+            <button class="btn" type="button" id="installBtn" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/><path d="M12 6v7"/><path d="M9 10l3 3 3-3"/></svg>
+              安装到桌面
+            </button>
+            <button class="btn btn-primary" type="button" id="presentBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/></svg>
+              全屏展示
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DEFAULT_STATE = {
+        treeHeight: 88,
+        treeWidth: 100,
+        treeColor: "#16845b",
+        starColor: "#ffd15c",
+        ornamentColor: "#dd3e48",
+        lightColor: "#ffe08a",
+        trunkColor: "#7c4a2d",
+        backgroundTop: "#071c2d",
+        backgroundBottom: "#020711",
+        lightIntensity: 78,
+        ornamentCount: 18,
+        snowDensity: 55,
+        glowStrength: 65,
+        musicVolume: 55,
+        showLights: true,
+        showStar: true,
+        showSnow: true,
+        twinkle: true,
+        seed: 1225
+      };
+
+      const PRESETS = [
+        {
+          id: "classic",
+          name: "经典松绿",
+          colors: ["#16845b", "#ffd15c"],
+          state: {
+            treeColor: "#16845b",
+            starColor: "#ffd15c",
+            ornamentColor: "#dd3e48",
+            lightColor: "#ffe08a",
+            trunkColor: "#7c4a2d",
+            backgroundTop: "#071c2d",
+            backgroundBottom: "#020711"
+          }
+        },
+        {
+          id: "ice",
+          name: "冰川蓝",
+          colors: ["#50bfe2", "#d9f8ff"],
+          state: {
+            treeColor: "#3daed4",
+            starColor: "#d9f8ff",
+            ornamentColor: "#f6fbff",
+            lightColor: "#73e9ff",
+            trunkColor: "#496173",
+            backgroundTop: "#07162e",
+            backgroundBottom: "#02040d"
+          }
+        },
+        {
+          id: "rose",
+          name: "玫瑰金",
+          colors: ["#be5c80", "#ffe1b1"],
+          state: {
+            treeColor: "#b64f78",
+            starColor: "#ffe1b1",
+            ornamentColor: "#fff2dd",
+            lightColor: "#ff9fbd",
+            trunkColor: "#69414c",
+            backgroundTop: "#260d22",
+            backgroundBottom: "#09030c"
+          }
+        },
+        {
+          id: "candy",
+          name: "糖果红",
+          colors: ["#ce344b", "#fff1a8"],
+          state: {
+            treeColor: "#c83248",
+            starColor: "#fff1a8",
+            ornamentColor: "#fff8ee",
+            lightColor: "#ffd166",
+            trunkColor: "#7b382f",
+            backgroundTop: "#2b0711",
+            backgroundBottom: "#090205"
+          }
+        },
+        {
+          id: "amber",
+          name: "流金琥珀",
+          colors: ["#b9852b", "#a7272e"],
+          state: {
+            treeColor: "#b47f25",
+            starColor: "#fff0a3",
+            ornamentColor: "#a9232c",
+            lightColor: "#ffdc7a",
+            trunkColor: "#70452c",
+            backgroundTop: "#261406",
+            backgroundBottom: "#070302"
+          }
+        },
+        {
+          id: "aurora",
+          name: "极光紫",
+          colors: ["#745fd4", "#ff7cbc"],
+          state: {
+            treeColor: "#6f5bd1",
+            starColor: "#f7e8ff",
+            ornamentColor: "#ff78b7",
+            lightColor: "#88f4ff",
+            trunkColor: "#554270",
+            backgroundTop: "#190c3d",
+            backgroundBottom: "#04030e"
+          }
+        }
+      ];
+
+      const RANDOM_PALETTES = [
+        ...PRESETS.map((preset) => preset.state),
+        {
+          treeColor: "#d0642f",
+          starColor: "#fff0a1",
+          ornamentColor: "#faf2dc",
+          lightColor: "#ffbd70",
+          trunkColor: "#6d3f2d",
+          backgroundTop: "#28140a",
+          backgroundBottom: "#080302"
+        },
+        {
+          treeColor: "#2f9e9a",
+          starColor: "#fff2ad",
+          ornamentColor: "#ff6f61",
+          lightColor: "#73f4dd",
+          trunkColor: "#6b4a35",
+          backgroundTop: "#06262c",
+          backgroundBottom: "#020a0e"
+        },
+        {
+          treeColor: "#cddce2",
+          starColor: "#e8fbff",
+          ornamentColor: "#5f9fca",
+          lightColor: "#ffffff",
+          trunkColor: "#566576",
+          backgroundTop: "#101d30",
+          backgroundBottom: "#03060c"
+        }
+      ];
+
+      const COLOR_KEYS = [
+        "treeColor",
+        "starColor",
+        "ornamentColor",
+        "lightColor",
+        "trunkColor",
+        "backgroundTop",
+        "backgroundBottom"
+      ];
+
+      const state = loadState();
+      const canvas = document.getElementById("treeCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const stageShell = document.getElementById("stageShell");
+      const panel = document.querySelector(".panel");
+      const presetGrid = document.getElementById("presetGrid");
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toastText");
+      const musicToggleButton = document.getElementById("musicToggleButton");
+      const musicButtonStatus = document.getElementById("musicButtonStatus");
+      const musicToggle = document.getElementById("musicToggle");
+      const staticCanvas = document.createElement("canvas");
+      const staticCtx = staticCanvas.getContext("2d", { alpha: false });
+
+      let cssWidth = 1;
+      let cssHeight = 1;
+      let pixelWidth = 1;
+      let pixelHeight = 1;
+      let scaleX = 1;
+      let scaleY = 1;
+      let layout = null;
+      let lightPoints = [];
+      let cacheDirty = true;
+      let toastTimer = 0;
+      let fallbackPresenting = false;
+      let ornamentList = [];
+      let musicPlaying = false;
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function loadState() {
+        const fresh = { ...DEFAULT_STATE };
+        try {
+          const saved = JSON.parse(localStorage.getItem("christmas-tree-studio-v1") || "null");
+          if (!saved || typeof saved !== "object") return fresh;
+          for (const key of Object.keys(fresh)) {
+            const expected = typeof fresh[key];
+            if (typeof saved[key] === expected) {
+              if (expected === "number" && Number.isFinite(saved[key])) {
+                fresh[key] = saved[key];
+              } else if (expected !== "number") {
+                fresh[key] = saved[key];
+              }
+            }
+          }
+          fresh.treeHeight = clamp(fresh.treeHeight, 35, 100);
+          fresh.treeWidth = clamp(fresh.treeWidth, 65, 135);
+          fresh.lightIntensity = clamp(fresh.lightIntensity, 0, 100);
+          fresh.ornamentCount = clamp(Math.round(fresh.ornamentCount), 0, 36);
+          fresh.snowDensity = clamp(fresh.snowDensity, 0, 100);
+          fresh.glowStrength = clamp(fresh.glowStrength, 0, 100);
+          fresh.musicVolume = clamp(fresh.musicVolume, 0, 100);
+          for (const key of COLOR_KEYS) {
+            if (!/^#[0-9a-f]{6}$/i.test(fresh[key])) fresh[key] = DEFAULT_STATE[key];
+          }
+          return fresh;
+        } catch (error) {
+          return fresh;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem("christmas-tree-studio-v1", JSON.stringify(state));
+        } catch (error) {
+          // The app remains fully usable when browser storage is unavailable.
+        }
+      }
+
+      function hexToRgb(hex) {
+        const normalized = hex.replace("#", "");
+        const value = normalized.length === 3
+          ? normalized.split("").map((char) => char + char).join("")
+          : normalized;
+        const number = Number.parseInt(value, 16);
+        return [number >> 16 & 255, number >> 8 & 255, number & 255];
+      }
+
+      function rgbToHex(r, g, b) {
+        const toHex = (value) => clamp(Math.round(value), 0, 255).toString(16).padStart(2, "0");
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      }
+
+      function mix(hexA, hexB, amount) {
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        const t = clamp(amount, 0, 1);
+        return rgbToHex(
+          a[0] + (b[0] - a[0]) * t,
+          a[1] + (b[1] - a[1]) * t,
+          a[2] + (b[2] - a[2]) * t
+        );
+      }
+
+      function rgba(hex, alpha) {
+        const [r, g, b] = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${clamp(alpha, 0, 1)})`;
+      }
+
+      function hashString(text) {
+        let hash = 2166136261;
+        for (let index = 0; index < text.length; index += 1) {
+          hash ^= text.charCodeAt(index);
+          hash = Math.imul(hash, 16777619);
+        }
+        return hash >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let value = seed >>> 0;
+        return function random() {
+          value += 0x6d2b79f5;
+          let result = value;
+          result = Math.imul(result ^ result >>> 15, result | 1);
+          result ^= result + Math.imul(result ^ result >>> 7, result | 61);
+          return ((result ^ result >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function buildPresetButtons() {
+        const fragment = document.createDocumentFragment();
+        for (const preset of PRESETS) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "preset";
+          button.dataset.preset = preset.id;
+          button.title = `应用${preset.name}配色`;
+          button.innerHTML = `
+            <span class="preset-dot" style="background: linear-gradient(135deg, ${preset.colors[0]} 0 54%, ${preset.colors[1]} 54% 100%)"></span>
+            <span>${preset.name}</span>
+          `;
+          button.addEventListener("click", () => applyPreset(preset));
+          fragment.appendChild(button);
+        }
+        presetGrid.appendChild(fragment);
+      }
+
+      function applyPreset(preset, notify = true) {
+        Object.assign(state, preset.state, { seed: state.seed + 17 });
+        syncUIFromState();
+        invalidate();
+        saveState();
+        markActivePreset(preset.id);
+        if (notify) showToast(`已应用「${preset.name}」配色`);
+      }
+
+      function markActivePreset(id) {
+        for (const button of presetGrid.querySelectorAll(".preset")) {
+          button.classList.toggle("active", button.dataset.preset === id);
+        }
+      }
+
+      function findMatchingPreset() {
+        return PRESETS.find((preset) =>
+          Object.entries(preset.state).every(([key, value]) => state[key].toLowerCase() === value.toLowerCase())
+        );
+      }
+
+      function syncUIFromState() {
+        const rangeInputs = document.querySelectorAll('input[type="range"][data-state]');
+        for (const input of rangeInputs) {
+          const value = state[input.dataset.state];
+          input.value = value;
+          updateRangeTrack(input);
+          updateOutputFor(input.dataset.state);
+        }
+
+        const colorInputs = document.querySelectorAll('input[type="color"][data-state]');
+        for (const input of colorInputs) {
+          const value = state[input.dataset.state];
+          input.value = value;
+          updateColorOutput(input.dataset.state, value);
+        }
+
+        const toggleInputs = document.querySelectorAll('input[type="checkbox"][data-state]');
+        for (const input of toggleInputs) {
+          input.checked = Boolean(state[input.dataset.state]);
+        }
+
+        const matched = findMatchingPreset();
+        markActivePreset(matched ? matched.id : "");
+        christmasMusic.setVolume(state.musicVolume);
+        syncMusicUI();
+      }
+
+      function updateRangeTrack(input) {
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const progress = ((Number(input.value) - min) / (max - min)) * 100;
+        input.style.setProperty("--range-progress", `${clamp(progress, 0, 100)}%`);
+      }
+
+      function updateOutputFor(key) {
+        const output = document.getElementById(`${key}Value`);
+        if (!output) return;
+        if (key === "ornamentCount") {
+          output.textContent = `${state[key]} 个`;
+        } else {
+          output.textContent = `${state[key]}%`;
+        }
+      }
+
+      function updateColorOutput(key, value) {
+        const output = document.getElementById(`${key}Value`);
+        if (output) output.textContent = value.toUpperCase();
+      }
+
+      function bindControls() {
+        const rangeInputs = document.querySelectorAll('input[type="range"][data-state]');
+        for (const input of rangeInputs) {
+          input.addEventListener("input", () => {
+            state[input.dataset.state] = Number(input.value);
+            updateRangeTrack(input);
+            updateOutputFor(input.dataset.state);
+            if (input.dataset.state === "musicVolume") {
+              christmasMusic.setVolume(state.musicVolume);
+            }
+            invalidate();
+            saveState();
+            markActivePreset("");
+          });
+        }
+
+        const colorInputs = document.querySelectorAll('input[type="color"][data-state]');
+        for (const input of colorInputs) {
+          input.addEventListener("input", () => {
+            state[input.dataset.state] = input.value;
+            updateColorOutput(input.dataset.state, input.value);
+            invalidate();
+            saveState();
+            const matched = findMatchingPreset();
+            markActivePreset(matched ? matched.id : "");
+          });
+        }
+
+        const toggleInputs = document.querySelectorAll('input[type="checkbox"][data-state]');
+        for (const input of toggleInputs) {
+          input.addEventListener("change", () => {
+            state[input.dataset.state] = input.checked;
+            invalidate();
+            saveState();
+          });
+        }
+
+        musicToggle.addEventListener("change", () => {
+          toggleChristmasMusic(musicToggle.checked);
+        });
+      }
+
+      const MUSIC_BPM = 116;
+      const MUSIC_EIGHTH = 60 / MUSIC_BPM / 2;
+      const MUSIC_LOOP_STEPS = 66;
+      const MUSIC_MELODY_SEQUENCE = [
+        ["E4", 1], ["E4", 1], ["E4", 2], ["E4", 1], ["E4", 1], ["E4", 2],
+        ["E4", 1], ["G4", 1], ["C5", 1], ["D5", 1], ["E5", 4],
+        ["F5", 1], ["F5", 1], ["F5", 2], ["F5", 1], ["E5", 1], ["E5", 2],
+        ["E5", 1], ["D5", 1], ["D5", 1], ["E5", 1], ["D5", 2], ["G5", 2],
+        ["E5", 1], ["E5", 1], ["E5", 2], ["E5", 1], ["E5", 1], ["E5", 2],
+        ["E5", 1], ["G5", 1], ["C6", 1], ["D6", 1], ["E6", 4],
+        ["F6", 1], ["F6", 1], ["F6", 2], ["F6", 1], ["E6", 1], ["E6", 2],
+        ["D6", 1], ["D6", 1], ["B5", 1], ["G5", 1], ["C6", 4]
+      ];
+      const MUSIC_HARMONY = {
+        C: { bass: "C3", chord: ["C4", "E4", "G4"] },
+        F: { bass: "F2", chord: ["F3", "A3", "C4"] },
+        G: { bass: "G2", chord: ["G3", "B3", "D4"] }
+      };
+      const MUSIC_HARMONY_PATTERN = [
+        "C", "C", "C", "C",
+        "F", "C", "G", "G",
+        "C", "C", "C", "C",
+        "F", "C", "G", "C"
+      ];
+      const MUSIC_NOTE_INDEX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+      function buildMusicTimeline() {
+        const melody = new Map();
+        let cursor = 0;
+        for (const [note, stepLength] of MUSIC_MELODY_SEQUENCE) {
+          melody.set(cursor, {
+            note,
+            duration: stepLength * MUSIC_EIGHTH
+          });
+          cursor += stepLength;
+        }
+        return { melody, totalSteps: cursor };
+      }
+
+      function musicNoteFrequency(note) {
+        const match = /^([A-G])(#?)(-?\d)$/.exec(note);
+        if (!match) return 440;
+        const semitone = MUSIC_NOTE_INDEX[match[1]] + (match[2] ? 1 : 0);
+        const midi = (Number(match[3]) + 1) * 12 + semitone;
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      const christmasMusic = (() => {
+        const timeline = buildMusicTimeline();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioContext = null;
+        let outputGain = null;
+        let compressor = null;
+        let bellWave = null;
+        let noiseBuffer = null;
+        let sessionGain = null;
+        let schedulerTimer = 0;
+        let nextStepTime = 0;
+        let currentStep = 0;
+        let activeNodes = new Set();
+        let volume = clamp(state.musicVolume / 100, 0, 1);
+
+        function volumeCurve(value) {
+          return Math.pow(clamp(value, 0, 1), 1.45) * 0.78;
+        }
+
+        function trackNode(node) {
+          activeNodes.add(node);
+          node.addEventListener("ended", () => activeNodes.delete(node), { once: true });
+        }
+
+        function ensureContext() {
+          if (audioContext) return;
+          if (!AudioContextClass) {
+            throw new Error("Web Audio is not supported");
+          }
+
+          audioContext = new AudioContextClass();
+          compressor = audioContext.createDynamicsCompressor();
+          compressor.threshold.value = -17;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.012;
+          compressor.release.value = 0.24;
+
+          outputGain = audioContext.createGain();
+          outputGain.gain.value = volumeCurve(volume);
+          compressor.connect(outputGain);
+          outputGain.connect(audioContext.destination);
+
+          const harmonics = [0, 1, 0.34, 0.15, 0.075, 0.036, 0.02, 0.012];
+          const real = new Float32Array(harmonics.length);
+          const imaginary = new Float32Array(harmonics);
+          bellWave = audioContext.createPeriodicWave(real, imaginary);
+
+          const noiseLength = audioContext.sampleRate;
+          noiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
+          const noise = noiseBuffer.getChannelData(0);
+          const random = mulberry32(0x1225c0de);
+          for (let index = 0; index < noiseLength; index += 1) {
+            noise[index] = (random() * 2 - 1) * (0.72 + 0.28 * Math.sin(index * 0.017));
+          }
+        }
+
+        function createDestination(pan, destination) {
+          if (!audioContext.createStereoPanner) return destination;
+          const panner = audioContext.createStereoPanner();
+          panner.pan.value = clamp(pan, -1, 1);
+          panner.connect(destination);
+          return panner;
+        }
+
+        function scheduleBell(note, startTime, duration, velocity, pan, destination) {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const end = startTime + Math.max(0.48, Math.min(1.55, duration * 1.7 + 0.34));
+          oscillator.setPeriodicWave(bellWave);
+          oscillator.frequency.setValueAtTime(musicNoteFrequency(note), startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.001, velocity), startTime + 0.012);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0008, velocity * 0.43), startTime + Math.min(0.18, end - startTime - 0.08));
+          gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+          oscillator.connect(gain);
+          gain.connect(createDestination(pan, destination));
+          trackNode(oscillator);
+          oscillator.start(startTime);
+          oscillator.stop(end + 0.03);
+        }
+
+        function schedulePad(note, startTime, duration, velocity, pan, destination) {
+          const oscillator = audioContext.createOscillator();
+          const filter = audioContext.createBiquadFilter();
+          const gain = audioContext.createGain();
+          const end = startTime + duration + 0.22;
+          oscillator.type = "triangle";
+          oscillator.frequency.setValueAtTime(musicNoteFrequency(note), startTime);
+          oscillator.detune.value = (Math.sin(startTime * 8.7) * 3.2);
+          filter.type = "lowpass";
+          filter.frequency.value = 1150;
+          filter.Q.value = 0.35;
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(velocity, startTime + 0.10);
+          gain.gain.setValueAtTime(velocity * 0.78, startTime + Math.max(0.11, duration - 0.12));
+          gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+          oscillator.connect(filter);
+          filter.connect(gain);
+          gain.connect(createDestination(pan, destination));
+          trackNode(oscillator);
+          oscillator.start(startTime);
+          oscillator.stop(end + 0.03);
+        }
+
+        function scheduleBass(note, startTime, duration, destination) {
+          const oscillator = audioContext.createOscillator();
+          const filter = audioContext.createBiquadFilter();
+          const gain = audioContext.createGain();
+          const end = startTime + duration + 0.12;
+          oscillator.type = "triangle";
+          oscillator.frequency.setValueAtTime(musicNoteFrequency(note), startTime);
+          filter.type = "lowpass";
+          filter.frequency.value = 360;
+          filter.Q.value = 0.5;
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.145, startTime + 0.026);
+          gain.gain.exponentialRampToValueAtTime(0.073, startTime + Math.min(0.22, duration * 0.55));
+          gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+          oscillator.connect(filter);
+          filter.connect(gain);
+          gain.connect(destination);
+          trackNode(oscillator);
+          oscillator.start(startTime);
+          oscillator.stop(end + 0.03);
+        }
+
+        function scheduleSleighBells(startTime, velocity, pan, destination) {
+          const source = audioContext.createBufferSource();
+          const filter = audioContext.createBiquadFilter();
+          const gain = audioContext.createGain();
+          const duration = 0.052;
+          source.buffer = noiseBuffer;
+          filter.type = "bandpass";
+          filter.frequency.value = 6200 + Math.abs(Math.sin(startTime * 3.2)) * 1800;
+          filter.Q.value = 0.72;
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(velocity, startTime + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          source.connect(filter);
+          filter.connect(gain);
+          gain.connect(createDestination(pan, destination));
+          trackNode(source);
+          const offset = Math.abs(Math.sin(startTime * 7.1)) * 0.72;
+          source.start(startTime, offset, 0.075);
+        }
+
+        function scheduleMusicStep(step, startTime, destination) {
+          if (step >= timeline.totalSteps) {
+            const restIndex = step - timeline.totalSteps;
+            scheduleSleighBells(
+              startTime,
+              restIndex === 0 ? 0.027 : 0.017,
+              restIndex === 0 ? 0.24 : -0.22,
+              destination
+            );
+            return;
+          }
+
+          const melodyEvent = timeline.melody.get(step);
+          if (melodyEvent) {
+            const isAccent = melodyEvent.duration >= MUSIC_EIGHTH * 1.8;
+            scheduleBell(
+              melodyEvent.note,
+              startTime,
+              melodyEvent.duration,
+              isAccent ? 0.285 : 0.235,
+              Math.sin(step * 0.71) * 0.16,
+              destination
+            );
+            if (isAccent) {
+              scheduleBell(
+                melodyEvent.note.replace(/(\d)$/, (octave) => String(Number(octave) + 1)),
+                startTime + 0.018,
+                melodyEvent.duration * 0.62,
+                0.046,
+                -Math.sin(step * 0.71) * 0.20,
+                destination
+              );
+            }
+          }
+
+          if (step % 4 === 0) {
+            const harmony = MUSIC_HARMONY[MUSIC_HARMONY_PATTERN[step / 4]];
+            const halfMeasureDuration = MUSIC_EIGHTH * 4;
+            scheduleBass(harmony.bass, startTime, halfMeasureDuration, destination);
+            const pans = [-0.22, 0, 0.22];
+            harmony.chord.forEach((note, index) => {
+              schedulePad(note, startTime, halfMeasureDuration, index === 0 ? 0.052 : 0.044, pans[index], destination);
+            });
+          }
+
+          const isQuarterBeat = step % 2 === 0;
+          const isMeasureStart = step % 8 === 0;
+          scheduleSleighBells(
+            startTime,
+            isMeasureStart ? 0.043 : isQuarterBeat ? 0.031 : 0.016,
+            Math.sin(step * 1.91) * 0.42,
+            destination
+          );
+        }
+
+        function schedulerTick() {
+          if (!audioContext || !sessionGain || audioContext.state === "closed") return;
+          while (nextStepTime < audioContext.currentTime + 0.22) {
+            scheduleMusicStep(currentStep, nextStepTime, sessionGain);
+            currentStep += 1;
+            if (currentStep >= MUSIC_LOOP_STEPS) currentStep = 0;
+            nextStepTime += MUSIC_EIGHTH;
+          }
+        }
+
+        async function start() {
+          ensureContext();
+          stop();
+          if (audioContext.state === "suspended") {
+            await audioContext.resume();
+          }
+
+          const now = audioContext.currentTime;
+          sessionGain = audioContext.createGain();
+          sessionGain.gain.setValueAtTime(0.0001, now);
+          sessionGain.gain.linearRampToValueAtTime(1, now + 0.18);
+          sessionGain.connect(compressor);
+          activeNodes = new Set();
+          currentStep = 0;
+          nextStepTime = now + 0.075;
+          schedulerTick();
+          schedulerTimer = window.setInterval(schedulerTick, 60);
+        }
+
+        function stop() {
+          if (schedulerTimer) {
+            window.clearInterval(schedulerTimer);
+            schedulerTimer = 0;
+          }
+          if (!audioContext || !sessionGain) return;
+
+          const oldGain = sessionGain;
+          const oldNodes = activeNodes;
+          sessionGain = null;
+          activeNodes = new Set();
+          const now = audioContext.currentTime;
+          oldGain.gain.cancelScheduledValues(now);
+          oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+          oldGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          window.setTimeout(() => {
+            for (const node of oldNodes) {
+              try {
+                node.stop();
+              } catch (error) {
+                // A source may already have finished naturally.
+              }
+            }
+            try {
+              oldGain.disconnect();
+            } catch (error) {
+              // The node may already be disconnected by the browser.
+            }
+          }, 145);
+        }
+
+        function setVolume(value, immediate = false) {
+          volume = clamp(Number(value) / 100, 0, 1);
+          if (!audioContext || !outputGain) return;
+          const now = audioContext.currentTime;
+          outputGain.gain.cancelScheduledValues(now);
+          if (immediate) {
+            outputGain.gain.setValueAtTime(volumeCurve(volume), now);
+          } else {
+            outputGain.gain.setTargetAtTime(volumeCurve(volume), now, 0.045);
+          }
+        }
+
+        return {
+          start,
+          stop,
+          setVolume,
+          getState: () => audioContext ? audioContext.state : "uninitialized",
+          isAvailable: () => Boolean(AudioContextClass)
+        };
+      })();
+
+      function syncMusicUI() {
+        musicToggleButton.classList.toggle("is-playing", musicPlaying);
+        musicToggleButton.setAttribute("aria-pressed", String(musicPlaying));
+        musicToggleButton.dataset.audioState = christmasMusic.getState();
+        musicButtonStatus.textContent = musicPlaying ? "正在播放" : "点击播放";
+        musicToggle.checked = musicPlaying;
+      }
+
+      async function toggleChristmasMusic(forcePlay) {
+        const shouldPlay = typeof forcePlay === "boolean" ? forcePlay : !musicPlaying;
+        if (shouldPlay === musicPlaying) {
+          syncMusicUI();
+          return;
+        }
+
+        if (shouldPlay) {
+          try {
+            await christmasMusic.start();
+            musicPlaying = true;
+            syncMusicUI();
+            showToast("圣诞音乐已开始 · Jingle Bells");
+          } catch (error) {
+            musicPlaying = false;
+            syncMusicUI();
+            showToast("当前浏览器无法播放内置音乐");
+          }
+        } else {
+          christmasMusic.stop();
+          musicPlaying = false;
+          syncMusicUI();
+          showToast("圣诞音乐已暂停");
+        }
+      }
+
+      function invalidate() {
+        cacheDirty = true;
+      }
+
+      function showToast(message) {
+        window.clearTimeout(toastTimer);
+        toastText.textContent = message;
+        toast.classList.add("show");
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function computeLayout(width, height) {
+        const baseY = height * 0.89;
+        const maxHeight = Math.min(height * 0.735, width * 0.94);
+        const treeHeight = maxHeight * (state.treeHeight / 100);
+        const treeTop = baseY - treeHeight;
+        const treeWidthPx = treeHeight * 0.63 * (state.treeWidth / 100);
+        const foliageTop = treeTop + treeHeight * 0.095;
+        const foliageBottom = baseY - treeHeight * 0.055;
+        const trunkHeight = treeHeight * 0.145;
+        const trunkWidth = Math.max(6, treeHeight * 0.078);
+
+        return {
+          width,
+          height,
+          cx: width * 0.5,
+          baseY,
+          groundY: baseY + treeHeight * 0.012,
+          maxHeight,
+          treeHeight,
+          treeTop,
+          treeWidth: treeWidthPx,
+          maxHalfWidth: treeWidthPx * 0.5,
+          foliageTop,
+          foliageBottom,
+          trunkHeight,
+          trunkWidth,
+          starY: treeTop + treeHeight * 0.046,
+          starRadius: treeHeight * 0.051
+        };
+      }
+
+      function tierHalfWidth(progress) {
+        return layout.maxHalfWidth * (0.19 + 0.81 * Math.pow(clamp(progress, 0, 1), 0.86));
+      }
+
+      function foliageHalfWidthAt(y) {
+        const progress = (y - layout.foliageTop) / (layout.foliageBottom - layout.foliageTop);
+        return tierHalfWidth(progress);
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const nextWidth = Math.max(1, Math.round(rect.width));
+        const nextHeight = Math.max(1, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const nextPixelWidth = Math.max(1, Math.round(nextWidth * dpr));
+        const nextPixelHeight = Math.max(1, Math.round(nextHeight * dpr));
+
+        if (canvas.width === nextPixelWidth && canvas.height === nextPixelHeight && cssWidth === nextWidth && cssHeight === nextHeight) {
+          return;
+        }
+
+        cssWidth = nextWidth;
+        cssHeight = nextHeight;
+        pixelWidth = nextPixelWidth;
+        pixelHeight = nextPixelHeight;
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        staticCanvas.width = pixelWidth;
+        staticCanvas.height = pixelHeight;
+        scaleX = pixelWidth / cssWidth;
+        scaleY = pixelHeight / cssHeight;
+        layout = computeLayout(cssWidth, cssHeight);
+        invalidate();
+      }
+
+      function buildOrnaments() {
+        const random = mulberry32((state.seed ^ 0x9e3779b9) >>> 0);
+        const count = Math.round(state.ornamentCount);
+        const ornaments = [];
+        const minY = layout.foliageTop + layout.treeHeight * 0.075;
+        const maxY = layout.foliageBottom - layout.treeHeight * 0.055;
+
+        for (let index = 0; index < count; index += 1) {
+          const spread = count > 1 ? index / (count - 1) : 0.5;
+          const stratified = clamp((spread * 0.72 + random() * 0.38 + 0.10) % 1, 0, 1);
+          const y = minY + (maxY - minY) * stratified;
+          const halfWidth = foliageHalfWidthAt(y);
+          const side = index % 2 === 0 ? -1 : 1;
+          const xMagnitude = 0.18 + Math.pow(random(), 0.72) * 0.66;
+          const x = layout.cx + side * halfWidth * xMagnitude;
+          const radius = Math.max(3.2, layout.treeHeight * (0.0125 + random() * 0.0085));
+          ornaments.push({
+            x,
+            y,
+            radius,
+            tone: random(),
+            rotation: (random() - 0.5) * 0.5,
+            shape: random() > 0.82 ? "drop" : "ball"
+          });
+        }
+
+        // A few small central baubles keep sparse layouts visually balanced.
+        if (count >= 6) {
+          const centralCount = Math.min(4, Math.floor(count / 8));
+          for (let index = 0; index < centralCount; index += 1) {
+            const progress = 0.28 + index * (0.46 / Math.max(1, centralCount - 1));
+            const y = minY + (maxY - minY) * progress;
+            ornaments.push({
+              x: layout.cx + (index % 2 === 0 ? -1 : 1) * layout.maxHalfWidth * 0.08,
+              y,
+              radius: Math.max(3.2, layout.treeHeight * 0.012),
+              tone: 0.35 + random() * 0.45,
+              rotation: 0,
+              shape: "ball"
+            });
+          }
+        }
+
+        return ornaments;
+      }
+
+      function buildLightPoints() {
+        if (!state.showLights) return [];
+        const points = [];
+        const rows = 6;
+        const minY = layout.foliageTop + layout.treeHeight * 0.055;
+        const maxY = layout.foliageBottom - layout.treeHeight * 0.08;
+
+        for (let row = 0; row < rows; row += 1) {
+          const rowProgress = row / (rows - 1);
+          const centerY = minY + (maxY - minY) * (0.13 + rowProgress * 0.78);
+          const halfWidth = foliageHalfWidthAt(centerY) * (0.74 + rowProgress * 0.08);
+          const leftX = layout.cx - halfWidth;
+          const rightX = layout.cx + halfWidth;
+          const sag = layout.treeHeight * (0.029 + rowProgress * 0.012);
+          const bulbsInRow = row < 2 ? 5 : row < 4 ? 6 : 7;
+
+          for (let index = 0; index < bulbsInRow; index += 1) {
+            const t = index / (bulbsInRow - 1);
+            const inverse = 1 - t;
+            const x = inverse * inverse * leftX + 2 * inverse * t * layout.cx + t * t * rightX;
+            const y = inverse * inverse * centerY + 2 * inverse * t * (centerY + sag * 2) + t * t * centerY;
+            points.push({
+              x,
+              y,
+              phase: row * 0.83 + index * 1.31 + Math.sin(index * 2.4) * 0.4,
+              size: Math.max(2, layout.treeHeight * (0.007 + (index % 3) * 0.0008)),
+              variant: (row + index) % 4
+            });
+          }
+        }
+        return points;
+      }
+
+      function traceTier(path, cx, topY, halfWidth, tierHeight) {
+        const bottomY = topY + tierHeight;
+        const jag = tierHeight * 0.105;
+        const baseLine = bottomY - jag * 1.12;
+        const tips = [-0.98, -0.74, -0.50, -0.25, 0, 0.25, 0.50, 0.74, 0.98];
+        const notches = [-0.86, -0.62, -0.375, -0.125, 0.125, 0.375, 0.62, 0.86];
+
+        path.moveTo(cx, topY);
+        path.bezierCurveTo(
+          cx - halfWidth * 0.10,
+          topY + tierHeight * 0.16,
+          cx - halfWidth * 0.53,
+          topY + tierHeight * 0.56,
+          cx - halfWidth * 0.88,
+          topY + tierHeight * 0.79
+        );
+        path.quadraticCurveTo(
+          cx - halfWidth * 1.015,
+          topY + tierHeight * 0.91,
+          cx + halfWidth * tips[0],
+          baseLine + jag * 0.72
+        );
+
+        for (let index = 0; index < notches.length; index += 1) {
+          path.quadraticCurveTo(
+            cx + halfWidth * notches[index],
+            baseLine - jag * 0.42,
+            cx + halfWidth * tips[index + 1],
+            baseLine + jag * 0.72
+          );
+        }
+
+        path.quadraticCurveTo(
+          cx + halfWidth * 1.015,
+          topY + tierHeight * 0.91,
+          cx + halfWidth * 0.88,
+          topY + tierHeight * 0.79
+        );
+        path.bezierCurveTo(
+          cx + halfWidth * 0.53,
+          topY + tierHeight * 0.56,
+          cx + halfWidth * 0.10,
+          topY + tierHeight * 0.16,
+          cx,
+          topY
+        );
+        path.closePath();
+      }
+
+      function quadraticPoint(p0, p1, p2, t) {
+        const inverse = 1 - t;
+        return {
+          x: inverse * inverse * p0.x + 2 * inverse * t * p1.x + t * t * p2.x,
+          y: inverse * inverse * p0.y + 2 * inverse * t * p1.y + t * t * p2.y
+        };
+      }
+
+      function quadraticTangent(p0, p1, p2, t) {
+        return {
+          x: 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
+          y: 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y)
+        };
+      }
+
+      function drawBackdrop(target, width, height) {
+        const background = target.createLinearGradient(0, 0, width * 0.25, height);
+        background.addColorStop(0, state.backgroundTop);
+        background.addColorStop(0.56, mix(state.backgroundTop, state.backgroundBottom, 0.55));
+        background.addColorStop(1, state.backgroundBottom);
+        target.fillStyle = background;
+        target.fillRect(0, 0, width, height);
+
+        const halo = target.createRadialGradient(
+          layout.cx,
+          layout.treeTop + layout.treeHeight * 0.36,
+          0,
+          layout.cx,
+          layout.treeTop + layout.treeHeight * 0.36,
+          Math.max(width, height) * 0.58
+        );
+        halo.addColorStop(0, rgba(mix(state.lightColor, state.backgroundTop, 0.45), 0.18));
+        halo.addColorStop(0.45, rgba(state.treeColor, 0.06));
+        halo.addColorStop(1, rgba(state.backgroundBottom, 0));
+        target.fillStyle = halo;
+        target.fillRect(0, 0, width, height);
+
+        const cornerOne = target.createRadialGradient(width * 0.13, height * 0.1, 0, width * 0.13, height * 0.1, width * 0.42);
+        cornerOne.addColorStop(0, rgba(state.treeColor, 0.075));
+        cornerOne.addColorStop(1, rgba(state.treeColor, 0));
+        target.fillStyle = cornerOne;
+        target.fillRect(0, 0, width, height);
+
+        const cornerTwo = target.createRadialGradient(width * 0.9, height * 0.72, 0, width * 0.9, height * 0.72, width * 0.38);
+        cornerTwo.addColorStop(0, rgba(state.ornamentColor, 0.065));
+        cornerTwo.addColorStop(1, rgba(state.ornamentColor, 0));
+        target.fillStyle = cornerTwo;
+        target.fillRect(0, 0, width, height);
+
+        const random = mulberry32((state.seed ^ 0xa511e9b3) >>> 0);
+        const starCount = Math.round(clamp((width * height) / 10500, 42, 120));
+        target.save();
+        for (let index = 0; index < starCount; index += 1) {
+          const x = random() * width;
+          const y = random() * height * 0.80;
+          const radius = 0.45 + random() * 1.15;
+          const alpha = 0.13 + random() * 0.38;
+          target.fillStyle = rgba(mix(state.lightColor, "#ffffff", random() * 0.65), alpha);
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+
+        const vignette = target.createRadialGradient(width * 0.5, height * 0.46, Math.min(width, height) * 0.22, width * 0.5, height * 0.46, Math.max(width, height) * 0.72);
+        vignette.addColorStop(0, "rgba(0,0,0,0)");
+        vignette.addColorStop(0.72, "rgba(0,0,0,0.05)");
+        vignette.addColorStop(1, "rgba(0,0,0,0.34)");
+        target.fillStyle = vignette;
+        target.fillRect(0, 0, width, height);
+      }
+
+      function drawDistantSnow(target, width, height) {
+        if (!state.showSnow) return;
+        const random = mulberry32((state.seed ^ 0x3c6ef372) >>> 0);
+        const amount = Math.round(18 + state.snowDensity * 0.42);
+        target.save();
+        for (let index = 0; index < amount; index += 1) {
+          const x = random() * width;
+          const y = random() * layout.groundY;
+          const radius = 0.35 + random() * 1.0;
+          target.fillStyle = `rgba(255, 255, 255, ${0.07 + random() * 0.18})`;
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+      }
+
+      function drawSnowGround(target, width, height, inFront) {
+        const groundY = layout.groundY;
+        if (!inFront) {
+          const rear = target.createLinearGradient(0, groundY - 25, 0, height);
+          rear.addColorStop(0, "rgba(226, 242, 252, 0.07)");
+          rear.addColorStop(0.26, "rgba(224, 241, 251, 0.17)");
+          rear.addColorStop(1, "rgba(145, 178, 201, 0.11)");
+          target.fillStyle = rear;
+          target.beginPath();
+          target.moveTo(0, groundY + 12);
+          target.bezierCurveTo(width * 0.18, groundY - 18, width * 0.34, groundY + 5, width * 0.52, groundY - 7);
+          target.bezierCurveTo(width * 0.72, groundY - 20, width * 0.86, groundY + 11, width, groundY - 2);
+          target.lineTo(width, height);
+          target.lineTo(0, height);
+          target.closePath();
+          target.fill();
+          return;
+        }
+
+        const snow = target.createLinearGradient(0, groundY - 12, 0, height);
+        snow.addColorStop(0, "rgba(244, 250, 255, 0.86)");
+        snow.addColorStop(0.18, "rgba(224, 239, 249, 0.88)");
+        snow.addColorStop(0.56, "rgba(166, 197, 219, 0.72)");
+        snow.addColorStop(1, "rgba(98, 133, 160, 0.64)");
+        target.fillStyle = snow;
+        target.beginPath();
+        target.moveTo(0, groundY + Math.max(20, layout.treeHeight * 0.055));
+        target.bezierCurveTo(
+          width * 0.14,
+          groundY - layout.treeHeight * 0.035,
+          width * 0.30,
+          groundY + layout.treeHeight * 0.04,
+          width * 0.47,
+          groundY + layout.treeHeight * 0.012
+        );
+        target.bezierCurveTo(
+          width * 0.61,
+          groundY - layout.treeHeight * 0.02,
+          width * 0.71,
+          groundY + layout.treeHeight * 0.075,
+          width * 0.84,
+          groundY + layout.treeHeight * 0.04
+        );
+        target.bezierCurveTo(
+          width * 0.92,
+          groundY + layout.treeHeight * 0.02,
+          width * 0.97,
+          groundY + layout.treeHeight * 0.04,
+          width,
+          groundY + layout.treeHeight * 0.025
+        );
+        target.lineTo(width, height);
+        target.lineTo(0, height);
+        target.closePath();
+        target.fill();
+
+        const driftHighlight = target.createRadialGradient(
+          layout.cx,
+          groundY + layout.treeHeight * 0.05,
+          0,
+          layout.cx,
+          groundY + layout.treeHeight * 0.05,
+          layout.treeWidth * 0.82
+        );
+        driftHighlight.addColorStop(0, "rgba(255,255,255,0.32)");
+        driftHighlight.addColorStop(1, "rgba(255,255,255,0)");
+        target.fillStyle = driftHighlight;
+        target.fillRect(0, groundY - 20, width, height - groundY + 20);
+      }
+
+      function drawTrunk(target) {
+        const half = layout.trunkWidth * 0.5;
+        const topY = layout.baseY - layout.trunkHeight;
+        const bottomY = layout.baseY + layout.trunkHeight * 0.07;
+        const root = layout.trunkWidth * 0.46;
+
+        target.save();
+        const trunkGradient = target.createLinearGradient(layout.cx - half, 0, layout.cx + half, 0);
+        trunkGradient.addColorStop(0, mix(state.trunkColor, "#170b08", 0.48));
+        trunkGradient.addColorStop(0.30, mix(state.trunkColor, "#fff1cf", 0.18));
+        trunkGradient.addColorStop(0.58, state.trunkColor);
+        trunkGradient.addColorStop(1, mix(state.trunkColor, "#150a08", 0.58));
+        target.fillStyle = trunkGradient;
+        target.beginPath();
+        target.moveTo(layout.cx - half * 0.82, topY);
+        target.lineTo(layout.cx + half * 0.82, topY);
+        target.bezierCurveTo(
+          layout.cx + half * 0.72,
+          topY + layout.trunkHeight * 0.42,
+          layout.cx + half * 0.82,
+          topY + layout.trunkHeight * 0.70,
+          layout.cx + root,
+          bottomY
+        );
+        target.bezierCurveTo(
+          layout.cx + root * 1.38,
+          bottomY + layout.trunkHeight * 0.03,
+          layout.cx + root * 1.1,
+          bottomY + layout.trunkHeight * 0.09,
+          layout.cx,
+          bottomY + layout.trunkHeight * 0.075
+        );
+        target.bezierCurveTo(
+          layout.cx - root * 1.1,
+          bottomY + layout.trunkHeight * 0.09,
+          layout.cx - root * 1.38,
+          bottomY + layout.trunkHeight * 0.03,
+          layout.cx - root,
+          bottomY
+        );
+        target.bezierCurveTo(
+          layout.cx - half * 0.82,
+          topY + layout.trunkHeight * 0.70,
+          layout.cx - half * 0.72,
+          topY + layout.trunkHeight * 0.42,
+          layout.cx - half * 0.82,
+          topY
+        );
+        target.closePath();
+        target.fill();
+
+        target.strokeStyle = rgba(mix(state.trunkColor, "#1a0b07", 0.68), 0.42);
+        target.lineWidth = Math.max(0.8, layout.treeHeight * 0.0018);
+        target.lineCap = "round";
+        for (let index = -1; index <= 1; index += 1) {
+          const x = layout.cx + index * half * 0.38;
+          target.beginPath();
+          target.moveTo(x, topY + layout.trunkHeight * 0.22);
+          target.bezierCurveTo(
+            x + half * 0.15,
+            topY + layout.trunkHeight * 0.48,
+            x - half * 0.11,
+            topY + layout.trunkHeight * 0.68,
+            x + half * 0.08,
+            topY + layout.trunkHeight * 0.93
+          );
+          target.stroke();
+        }
+        target.restore();
+      }
+
+      function drawTier(target, index, tierCount) {
+        const span = layout.foliageBottom - layout.foliageTop;
+        const tierHeight = span * 0.31;
+        const spacing = (span - tierHeight) / Math.max(1, tierCount - 1);
+        const topY = layout.foliageTop + index * spacing;
+        const progress = index / Math.max(1, tierCount - 1);
+        const halfWidth = tierHalfWidth(progress);
+        const path = new Path2D();
+        traceTier(path, layout.cx, topY, halfWidth, tierHeight);
+
+        const shadowColor = mix(state.treeColor, "#001811", 0.50);
+        const deepColor = mix(state.treeColor, "#001a12", 0.26);
+        const lightColor = mix(state.treeColor, "#efffd7", 0.29);
+        const brightColor = mix(state.treeColor, "#ffffff", 0.47);
+
+        target.save();
+        const gradient = target.createLinearGradient(layout.cx - halfWidth, topY, layout.cx + halfWidth, topY + tierHeight * 0.6);
+        gradient.addColorStop(0, mix(shadowColor, deepColor, 0.42));
+        gradient.addColorStop(0.18, mix(shadowColor, state.treeColor, 0.55));
+        gradient.addColorStop(0.40, lightColor);
+        gradient.addColorStop(0.56, mix(lightColor, state.treeColor, 0.38));
+        gradient.addColorStop(0.76, state.treeColor);
+        gradient.addColorStop(0.92, deepColor);
+        gradient.addColorStop(1, mix(deepColor, shadowColor, 0.62));
+        target.fillStyle = gradient;
+        target.fill(path);
+
+        target.save();
+        target.clip(path);
+
+        const topShade = target.createLinearGradient(0, topY, 0, topY + tierHeight);
+        topShade.addColorStop(0, rgba(brightColor, 0.13));
+        topShade.addColorStop(0.46, rgba(state.treeColor, 0));
+        topShade.addColorStop(1, rgba(mix(shadowColor, "#000000", 0.25), 0.29));
+        target.fillStyle = topShade;
+        target.fillRect(layout.cx - halfWidth * 1.1, topY - 1, halfWidth * 2.2, tierHeight + 8);
+
+        const random = mulberry32((state.seed ^ Math.imul(index + 1, 0x45d9f3b)) >>> 0);
+        const branchesPerSide = 9;
+        for (const side of [-1, 1]) {
+          for (let branchIndex = 0; branchIndex < branchesPerSide; branchIndex += 1) {
+            const fraction = branchIndex / (branchesPerSide - 1);
+            const startY = topY + tierHeight * (0.13 + fraction * 0.48 + random() * 0.024);
+            const p0 = {
+              x: layout.cx + side * halfWidth * (0.015 + random() * 0.055),
+              y: startY
+            };
+            const p1 = {
+              x: layout.cx + side * halfWidth * (0.12 + fraction * 0.27),
+              y: startY + tierHeight * (0.14 + fraction * 0.055)
+            };
+            const p2 = {
+              x: layout.cx + side * halfWidth * (0.43 + fraction * 0.48 + random() * 0.045),
+              y: startY + tierHeight * (0.10 + fraction * 0.135 + random() * 0.035)
+            };
+
+            target.lineCap = "round";
+            target.beginPath();
+            target.moveTo(p0.x, p0.y + tierHeight * 0.018);
+            target.quadraticCurveTo(p1.x, p1.y + tierHeight * 0.018, p2.x, p2.y + tierHeight * 0.018);
+            target.strokeStyle = rgba(shadowColor, 0.30);
+            target.lineWidth = Math.max(1.2, tierHeight * 0.021);
+            target.stroke();
+
+            target.beginPath();
+            target.moveTo(p0.x, p0.y);
+            target.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+            target.strokeStyle = rgba(branchIndex % 3 === 0 ? brightColor : lightColor, 0.35 + fraction * 0.14);
+            target.lineWidth = Math.max(0.85, tierHeight * (0.010 + fraction * 0.008));
+            target.stroke();
+
+            const needleSteps = [0.34, 0.50, 0.66, 0.81, 0.94];
+            for (const pointT of needleSteps) {
+              const point = quadraticPoint(p0, p1, p2, pointT);
+              const tangent = quadraticTangent(p0, p1, p2, pointT);
+              const length = Math.hypot(tangent.x, tangent.y) || 1;
+              const tx = tangent.x / length;
+              const ty = tangent.y / length;
+              const needleLength = tierHeight * (0.033 + (pointT - 0.34) * 0.025);
+
+              for (const turn of [-0.62, 0.58]) {
+                const cos = Math.cos(turn);
+                const sin = Math.sin(turn);
+                const nx = tx * cos - ty * sin;
+                const ny = tx * sin + ty * cos;
+                target.beginPath();
+                target.moveTo(point.x, point.y);
+                target.lineTo(point.x + nx * needleLength, point.y + ny * needleLength + needleLength * 0.18);
+                target.strokeStyle = rgba(pointT > 0.7 ? brightColor : lightColor, 0.24 + random() * 0.16);
+                target.lineWidth = Math.max(0.55, layout.treeHeight * 0.00145);
+                target.stroke();
+              }
+            }
+          }
+        }
+
+        const rngDots = mulberry32((state.seed ^ Math.imul(index + 9, 0x27d4eb2d)) >>> 0);
+        const dotCount = Math.round(halfWidth * 0.12);
+        for (let indexDot = 0; indexDot < dotCount; indexDot += 1) {
+          const x = layout.cx + (rngDots() * 2 - 1) * halfWidth;
+          const y = topY + rngDots() * tierHeight;
+          const radius = Math.max(0.45, layout.treeHeight * (0.0013 + rngDots() * 0.0017));
+          target.fillStyle = rgba(rngDots() > 0.42 ? brightColor : shadowColor, 0.16 + rngDots() * 0.18);
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+        }
+
+        target.restore();
+        target.restore();
+      }
+
+      function drawTreeFoliage(target) {
+        target.save();
+        const shadow = target.createRadialGradient(
+          layout.cx + layout.treeWidth * 0.13,
+          layout.groundY + 5,
+          0,
+          layout.cx + layout.treeWidth * 0.13,
+          layout.groundY + 5,
+          layout.treeWidth * 0.68
+        );
+        shadow.addColorStop(0, "rgba(0, 7, 13, 0.36)");
+        shadow.addColorStop(1, "rgba(0, 7, 13, 0)");
+        target.fillStyle = shadow;
+        target.beginPath();
+        target.ellipse(
+          layout.cx + layout.treeWidth * 0.13,
+          layout.groundY + 5,
+          layout.treeWidth * 0.68,
+          Math.max(7, layout.treeHeight * 0.048),
+          0,
+          0,
+          Math.PI * 2
+        );
+        target.fill();
+        target.restore();
+
+        const tierCount = 6;
+        for (let index = tierCount - 1; index >= 0; index -= 1) {
+          drawTier(target, index, tierCount);
+        }
+      }
+
+      function drawLightWires(target) {
+        if (!state.showLights) return;
+        const rows = 6;
+        const minY = layout.foliageTop + layout.treeHeight * 0.055;
+        const maxY = layout.foliageBottom - layout.treeHeight * 0.08;
+        const wireColor = mix(state.lightColor, "#22170b", 0.62);
+
+        target.save();
+        target.lineCap = "round";
+        target.strokeStyle = rgba(wireColor, 0.65);
+        target.lineWidth = Math.max(0.75, layout.treeHeight * 0.002);
+        for (let row = 0; row < rows; row += 1) {
+          const rowProgress = row / (rows - 1);
+          const centerY = minY + (maxY - minY) * (0.13 + rowProgress * 0.78);
+          const halfWidth = foliageHalfWidthAt(centerY) * (0.74 + rowProgress * 0.08);
+          const leftX = layout.cx - halfWidth;
+          const rightX = layout.cx + halfWidth;
+          const sag = layout.treeHeight * (0.029 + rowProgress * 0.012);
+          target.beginPath();
+          target.moveTo(leftX, centerY);
+          target.quadraticCurveTo(layout.cx, centerY + sag * 2, rightX, centerY);
+          target.stroke();
+
+          target.strokeStyle = rgba(mix(state.lightColor, "#ffffff", 0.5), 0.18);
+          target.lineWidth = Math.max(0.55, layout.treeHeight * 0.0008);
+          target.stroke();
+          target.strokeStyle = rgba(wireColor, 0.65);
+          target.lineWidth = Math.max(0.75, layout.treeHeight * 0.002);
+        }
+        target.restore();
+
+        target.save();
+        for (const point of lightPoints) {
+          const bulbColor = point.variant === 0
+            ? mix(state.lightColor, "#ffffff", 0.55)
+            : point.variant === 3
+              ? mix(state.lightColor, state.ornamentColor, 0.25)
+              : state.lightColor;
+          target.fillStyle = rgba(mix(bulbColor, "#262017", 0.48), 0.9);
+          target.beginPath();
+          target.roundRect
+            ? target.roundRect(point.x - point.size * 0.72, point.y - point.size * 2.1, point.size * 1.44, point.size * 1.5, point.size * 0.4)
+            : target.rect(point.x - point.size * 0.72, point.y - point.size * 2.1, point.size * 1.44, point.size * 1.5);
+          target.fill();
+
+          const baseGlow = target.createRadialGradient(point.x, point.y, 0, point.x, point.y, point.size * 2.1);
+          baseGlow.addColorStop(0, rgba(mix(bulbColor, "#ffffff", 0.58), 0.90));
+          baseGlow.addColorStop(0.38, rgba(bulbColor, 0.68));
+          baseGlow.addColorStop(1, rgba(bulbColor, 0));
+          target.fillStyle = baseGlow;
+          target.beginPath();
+          target.arc(point.x, point.y, point.size * 2.1, 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+      }
+
+      function drawOrnaments(target) {
+        for (const ornament of ornamentList) {
+          const { x, y, radius } = ornament;
+          const base = ornament.tone > 0.72
+            ? mix(state.ornamentColor, state.starColor, 0.26)
+            : ornament.tone < 0.2
+              ? mix(state.ornamentColor, "#521019", 0.28)
+              : state.ornamentColor;
+          const highlight = mix(base, "#ffffff", 0.64);
+          const shadow = mix(base, "#17040b", 0.63);
+
+          target.save();
+          target.translate(x, y);
+          target.rotate(ornament.rotation);
+
+          target.strokeStyle = rgba(mix(state.starColor, "#3e2a15", 0.46), 0.76);
+          target.lineWidth = Math.max(0.7, radius * 0.12);
+          target.beginPath();
+          target.moveTo(0, -radius * 1.78);
+          target.lineTo(0, -radius * 0.86);
+          target.stroke();
+
+          target.strokeStyle = rgba(state.starColor, 0.8);
+          target.fillStyle = rgba(state.starColor, 0.9);
+          target.lineWidth = Math.max(0.8, radius * 0.14);
+          target.beginPath();
+          target.arc(0, -radius * 0.93, radius * 0.25, 0, Math.PI * 2);
+          target.fill();
+          target.stroke();
+
+          const glowAlpha = (state.glowStrength / 100) * 0.34;
+          if (glowAlpha > 0.01) {
+            const glow = target.createRadialGradient(0, 0, radius * 0.5, 0, 0, radius * 2.25);
+            glow.addColorStop(0, rgba(base, glowAlpha));
+            glow.addColorStop(1, rgba(base, 0));
+            target.fillStyle = glow;
+            target.beginPath();
+            target.arc(0, 0, radius * 2.25, 0, Math.PI * 2);
+            target.fill();
+          }
+
+          const ballGradient = target.createRadialGradient(-radius * 0.36, -radius * 0.42, radius * 0.04, 0, 0, radius * 1.22);
+          ballGradient.addColorStop(0, highlight);
+          ballGradient.addColorStop(0.25, mix(base, "#ffffff", 0.26));
+          ballGradient.addColorStop(0.66, base);
+          ballGradient.addColorStop(1, shadow);
+          target.fillStyle = ballGradient;
+          target.beginPath();
+          if (ornament.shape === "drop") {
+            target.moveTo(0, -radius * 1.04);
+            target.bezierCurveTo(radius * 0.28, -radius * 0.45, radius, -radius * 0.12, radius, radius * 0.26);
+            target.bezierCurveTo(radius, radius * 0.82, radius * 0.54, radius * 1.12, 0, radius * 1.12);
+            target.bezierCurveTo(-radius * 0.54, radius * 1.12, -radius, radius * 0.82, -radius, radius * 0.26);
+            target.bezierCurveTo(-radius, -radius * 0.12, -radius * 0.28, -radius * 0.45, 0, -radius * 1.04);
+          } else {
+            target.arc(0, 0, radius, 0, Math.PI * 2);
+          }
+          target.fill();
+
+          target.strokeStyle = "rgba(255, 255, 255, 0.17)";
+          target.lineWidth = Math.max(0.55, radius * 0.075);
+          target.stroke();
+
+          target.fillStyle = "rgba(255, 255, 255, 0.63)";
+          target.beginPath();
+          target.ellipse(-radius * 0.34, -radius * 0.39, radius * 0.18, radius * 0.29, -0.55, 0, Math.PI * 2);
+          target.fill();
+          target.restore();
+        }
+      }
+
+      function drawStaticScene(target) {
+        target.save();
+        target.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        target.clearRect(0, 0, cssWidth, cssHeight);
+
+        drawBackdrop(target, cssWidth, cssHeight);
+        drawDistantSnow(target, cssWidth, cssHeight);
+        drawSnowGround(target, cssWidth, cssHeight, false);
+        drawTrunk(target);
+        drawTreeFoliage(target);
+        drawLightWires(target);
+        drawOrnaments(target);
+        drawSnowGround(target, cssWidth, cssHeight, true);
+
+        const bottomFade = target.createLinearGradient(0, cssHeight * 0.82, 0, cssHeight);
+        bottomFade.addColorStop(0, "rgba(1, 8, 15, 0)");
+        bottomFade.addColorStop(1, "rgba(1, 8, 15, 0.16)");
+        target.fillStyle = bottomFade;
+        target.fillRect(0, cssHeight * 0.82, cssWidth, cssHeight * 0.18);
+        target.restore();
+      }
+
+      function drawStar(target, time) {
+        if (!state.showStar) return;
+        const radius = layout.starRadius;
+        const pulse = state.twinkle ? 0.5 + 0.5 * Math.sin(time * 2.2) : 0.65;
+        const glowFactor = state.glowStrength / 100;
+        const glowRadius = radius * (3.1 + glowFactor * 1.8 + pulse * 0.3);
+        const cx = layout.cx;
+        const cy = layout.starY;
+
+        target.save();
+        target.globalCompositeOperation = "screen";
+        const aura = target.createRadialGradient(cx, cy, 0, cx, cy, glowRadius);
+        aura.addColorStop(0, rgba(mix(state.starColor, "#ffffff", 0.5), 0.78 * (0.45 + glowFactor * 0.55)));
+        aura.addColorStop(0.16, rgba(state.starColor, 0.46 * (0.42 + glowFactor * 0.58)));
+        aura.addColorStop(0.48, rgba(state.starColor, 0.11 * glowFactor));
+        aura.addColorStop(1, rgba(state.starColor, 0));
+        target.fillStyle = aura;
+        target.beginPath();
+        target.arc(cx, cy, glowRadius, 0, Math.PI * 2);
+        target.fill();
+
+        if (glowFactor > 0.02) {
+          const rayAlpha = (0.18 + pulse * 0.24) * glowFactor;
+          const rayLong = radius * (2.25 + glowFactor * 0.9);
+          const rayShort = radius * (1.15 + glowFactor * 0.35);
+          const rayGradient = target.createLinearGradient(cx - rayLong, cy, cx + rayLong, cy);
+          rayGradient.addColorStop(0, rgba(state.starColor, 0));
+          rayGradient.addColorStop(0.5, rgba(mix(state.starColor, "#ffffff", 0.45), rayAlpha));
+          rayGradient.addColorStop(1, rgba(state.starColor, 0));
+          target.strokeStyle = rayGradient;
+          target.lineWidth = Math.max(1, radius * 0.075);
+          target.lineCap = "round";
+          target.beginPath();
+          target.moveTo(cx - rayLong, cy);
+          target.lineTo(cx + rayLong, cy);
+          target.moveTo(cx, cy - rayLong * 0.86);
+          target.lineTo(cx, cy + rayLong * 0.86);
+          target.stroke();
+
+          target.strokeStyle = rgba(mix(state.starColor, "#ffffff", 0.55), rayAlpha * 0.62);
+          target.lineWidth = Math.max(0.75, radius * 0.045);
+          target.beginPath();
+          target.moveTo(cx - rayShort, cy - rayShort);
+          target.lineTo(cx + rayShort, cy + rayShort);
+          target.moveTo(cx + rayShort, cy - rayShort);
+          target.lineTo(cx - rayShort, cy + rayShort);
+          target.stroke();
+        }
+        target.restore();
+
+        const outer = radius * (1 + pulse * 0.035);
+        const inner = outer * 0.43;
+        const path = new Path2D();
+        for (let index = 0; index < 10; index += 1) {
+          const pointRadius = index % 2 === 0 ? outer : inner;
+          const angle = -Math.PI / 2 + index * Math.PI / 5;
+          const x = cx + Math.cos(angle) * pointRadius;
+          const y = cy + Math.sin(angle) * pointRadius;
+          if (index === 0) path.moveTo(x, y);
+          else path.lineTo(x, y);
+        }
+        path.closePath();
+
+        target.save();
+        target.shadowColor = rgba(state.starColor, 0.9);
+        target.shadowBlur = radius * (0.6 + glowFactor * 1.2);
+        const starGradient = target.createLinearGradient(cx - outer, cy - outer, cx + outer, cy + outer);
+        starGradient.addColorStop(0, "#fffbe0");
+        starGradient.addColorStop(0.34, mix(state.starColor, "#ffffff", 0.58));
+        starGradient.addColorStop(0.72, state.starColor);
+        starGradient.addColorStop(1, mix(state.starColor, "#c47518", 0.42));
+        target.fillStyle = starGradient;
+        target.fill(path);
+        target.shadowBlur = 0;
+        target.strokeStyle = "rgba(255,255,255,0.54)";
+        target.lineWidth = Math.max(0.7, radius * 0.055);
+        target.stroke(path);
+
+        target.fillStyle = "rgba(255,255,255,0.48)";
+        target.beginPath();
+        target.ellipse(cx - outer * 0.17, cy - outer * 0.23, outer * 0.12, outer * 0.22, -0.45, 0, Math.PI * 2);
+        target.fill();
+        target.restore();
+      }
+
+      function buildSnowParticles() {
+        const random = mulberry32((state.seed ^ 0x7f4a7c15) >>> 0);
+        const flakes = [];
+        for (let index = 0; index < 140; index += 1) {
+          flakes.push({
+            x: random(),
+            y: random(),
+            speed: 0.024 + random() * 0.07,
+            size: 0.65 + Math.pow(random(), 1.8) * 3.1,
+            drift: 8 + random() * 36,
+            phase: random() * Math.PI * 2,
+            alpha: 0.25 + random() * 0.58,
+            sway: 0.45 + random() * 0.85
+          });
+        }
+        return flakes;
+      }
+
+      let snowParticles = buildSnowParticles();
+
+      function drawDynamicSnow(target, time) {
+        if (!state.showSnow || state.snowDensity <= 0) return;
+        const count = Math.round(140 * state.snowDensity / 100);
+        const travelHeight = cssHeight + 30;
+        target.save();
+        target.fillStyle = "#ffffff";
+        for (let index = 0; index < count; index += 1) {
+          const flake = snowParticles[index];
+          const normalizedY = ((flake.y + time * flake.speed) % 1.08) - 0.04;
+          const y = normalizedY * travelHeight - 15;
+          const x = flake.x * cssWidth + Math.sin(time * flake.sway + flake.phase) * flake.drift;
+          const radius = flake.size * clamp(layout.treeHeight / 520, 0.72, 1.32);
+          target.globalAlpha = flake.alpha * (0.82 + 0.18 * Math.sin(time * 1.8 + flake.phase));
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+      }
+
+      function drawDynamicLights(target, time) {
+        if (!state.showLights || state.lightIntensity <= 0) return;
+        const intensity = state.lightIntensity / 100;
+        target.save();
+        target.globalCompositeOperation = "screen";
+        for (const point of lightPoints) {
+          const wave = state.twinkle
+            ? 0.64 + 0.36 * Math.sin(time * 2.75 + point.phase)
+            : 0.88;
+          const pulse = clamp(wave, 0.24, 1);
+          const bulbColor = point.variant === 0
+            ? mix(state.lightColor, "#ffffff", 0.58)
+            : point.variant === 3
+              ? mix(state.lightColor, state.ornamentColor, 0.22)
+              : state.lightColor;
+          const radius = point.size * (6.5 + intensity * 3.4) * (0.84 + pulse * 0.2);
+          const glow = target.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
+          glow.addColorStop(0, rgba(mix(bulbColor, "#ffffff", 0.65), 0.58 * pulse * intensity));
+          glow.addColorStop(0.16, rgba(bulbColor, 0.34 * pulse * intensity));
+          glow.addColorStop(0.52, rgba(bulbColor, 0.10 * pulse * intensity));
+          glow.addColorStop(1, rgba(bulbColor, 0));
+          target.fillStyle = glow;
+          target.beginPath();
+          target.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          target.fill();
+
+          target.fillStyle = rgba(mix(bulbColor, "#ffffff", 0.72), (0.45 + pulse * 0.45) * intensity);
+          target.beginPath();
+          target.arc(point.x, point.y, point.size * (0.52 + pulse * 0.15), 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+      }
+
+      function drawDynamicSparkles(target, time) {
+        if (!state.showLights || state.lightIntensity < 20) return;
+        const random = mulberry32((state.seed ^ 0x5bd1e995) >>> 0);
+        const count = 18;
+        const intensity = state.lightIntensity / 100;
+        target.save();
+        target.globalCompositeOperation = "screen";
+        for (let index = 0; index < count; index += 1) {
+          const y = layout.foliageTop + random() * (layout.foliageBottom - layout.foliageTop) * 0.92;
+          const half = foliageHalfWidthAt(y) * 0.73;
+          const x = layout.cx + (random() * 2 - 1) * half;
+          const phase = random() * Math.PI * 2;
+          const baseSize = 1.5 + random() * 3.0;
+          const pulse = state.twinkle ? Math.pow(0.5 + 0.5 * Math.sin(time * 1.45 + phase), 5) : 0.32;
+          if (pulse < 0.025) continue;
+          const alpha = pulse * 0.46 * intensity;
+          const size = baseSize * (0.6 + pulse * 0.9);
+          const color = mix(state.lightColor, "#ffffff", 0.52);
+          target.strokeStyle = rgba(color, alpha);
+          target.lineWidth = Math.max(0.65, size * 0.22);
+          target.lineCap = "round";
+          target.beginPath();
+          target.moveTo(x - size, y);
+          target.lineTo(x + size, y);
+          target.moveTo(x, y - size);
+          target.lineTo(x, y + size);
+          target.stroke();
+
+          target.fillStyle = rgba(color, alpha);
+          target.beginPath();
+          target.arc(x, y, Math.max(0.8, size * 0.23), 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+      }
+
+      function drawDynamicScene(target, time) {
+        target.save();
+        target.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        drawDynamicLights(target, time);
+        drawDynamicSparkles(target, time);
+        drawStar(target, time);
+        drawDynamicSnow(target, time);
+        target.restore();
+      }
+
+      function rebuildStaticCache() {
+        layout = computeLayout(cssWidth, cssHeight);
+        ornamentList = buildOrnaments();
+        lightPoints = buildLightPoints();
+        drawStaticScene(staticCtx);
+        cacheDirty = false;
+      }
+
+      function frame(now) {
+        resizeCanvas();
+        if (cacheDirty) rebuildStaticCache();
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(staticCanvas, 0, 0);
+        drawDynamicScene(ctx, now / 1000);
+        window.requestAnimationFrame(frame);
+      }
+
+      function randomizeDesign() {
+        const palette = RANDOM_PALETTES[Math.floor(Math.random() * RANDOM_PALETTES.length)];
+        const nextSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+        Object.assign(state, palette, {
+          treeHeight: 72 + Math.floor(Math.random() * 24),
+          treeWidth: 86 + Math.floor(Math.random() * 30),
+          lightIntensity: 62 + Math.floor(Math.random() * 34),
+          ornamentCount: 14 + Math.floor(Math.random() * 19),
+          snowDensity: 30 + Math.floor(Math.random() * 65),
+          glowStrength: 48 + Math.floor(Math.random() * 49),
+          showLights: Math.random() > 0.06,
+          showStar: Math.random() > 0.04,
+          showSnow: Math.random() > 0.12,
+          twinkle: true,
+          seed: nextSeed
+        });
+        snowParticles = buildSnowParticles();
+        syncUIFromState();
+        invalidate();
+        saveState();
+        showToast("已生成一套新的圣诞树装扮");
+      }
+
+      function resetDesign() {
+        Object.assign(state, DEFAULT_STATE);
+        snowParticles = buildSnowParticles();
+        syncUIFromState();
+        invalidate();
+        saveState();
+        showToast("已恢复默认设计");
+      }
+
+      function formatDateForFile(date) {
+        const pad = (value) => String(value).padStart(2, "0");
+        return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}`;
+      }
+
+      function drawExportScene(time) {
+        const aspect = cssWidth / cssHeight;
+        let exportWidth;
+        let exportHeight;
+        if (aspect >= 1) {
+          exportWidth = 2400;
+          exportHeight = Math.max(1200, Math.round(exportWidth / aspect));
+        } else {
+          exportHeight = 2400;
+          exportWidth = Math.max(1080, Math.round(exportHeight * aspect));
+        }
+
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = exportWidth;
+        exportCanvas.height = exportHeight;
+        const exportCtx = exportCanvas.getContext("2d", { alpha: false });
+
+        const previous = { layout, lightPoints, ornamentList, cssWidth, cssHeight, scaleX, scaleY };
+        try {
+          cssWidth = exportWidth;
+          cssHeight = exportHeight;
+          scaleX = 1;
+          scaleY = 1;
+          layout = computeLayout(exportWidth, exportHeight);
+          ornamentList = buildOrnaments();
+          lightPoints = buildLightPoints();
+
+          exportCtx.save();
+          drawBackdrop(exportCtx, exportWidth, exportHeight);
+          drawDistantSnow(exportCtx, exportWidth, exportHeight);
+          drawSnowGround(exportCtx, exportWidth, exportHeight, false);
+          drawTrunk(exportCtx);
+          drawTreeFoliage(exportCtx);
+          drawLightWires(exportCtx);
+          drawOrnaments(exportCtx);
+          drawSnowGround(exportCtx, exportWidth, exportHeight, true);
+          drawDynamicLights(exportCtx, time);
+          drawDynamicSparkles(exportCtx, time);
+          drawStar(exportCtx, time);
+          drawDynamicSnow(exportCtx, time);
+          exportCtx.restore();
+        } finally {
+          ({ layout, lightPoints, ornamentList, cssWidth, cssHeight, scaleX, scaleY } = previous);
+        }
+        return exportCanvas;
+      }
+
+      function downloadImage() {
+        try {
+          const exportCanvas = drawExportScene(performance.now() / 1000);
+          exportCanvas.toBlob((blob) => {
+            if (!blob) {
+              showToast("图片生成失败，请重试");
+              return;
+            }
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = `圣诞树_${formatDateForFile(new Date())}.png`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("高清图片已保存到下载文件夹");
+          }, "image/png");
+        } catch (error) {
+          showToast("当前浏览器无法导出图片");
+        }
+      }
+
+      async function copyPalette() {
+        const palette = {
+          树冠: state.treeColor,
+          星星: state.starColor,
+          装饰球: state.ornamentColor,
+          灯串: state.lightColor,
+          树干: state.trunkColor,
+          背景上方: state.backgroundTop,
+          背景下方: state.backgroundBottom
+        };
+        const text = Object.entries(palette).map(([name, color]) => `${name} ${color.toUpperCase()}`).join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("配色代码已复制到剪贴板");
+        } catch (error) {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          const copied = document.execCommand("copy");
+          area.remove();
+          showToast(copied ? "配色代码已复制到剪贴板" : "复制失败，请检查浏览器权限");
+        }
+      }
+
+      function isNativeFullscreen() {
+        return document.fullscreenElement === stageShell;
+      }
+
+      function updatePresentingState() {
+        const active = isNativeFullscreen() || fallbackPresenting;
+        stageShell.classList.toggle("presenting", fallbackPresenting && !isNativeFullscreen());
+        document.body.classList.toggle("is-presenting", active);
+        window.setTimeout(resizeCanvas, 20);
+      }
+
+      async function enterPresentMode() {
+        fallbackPresenting = false;
+        if (stageShell.requestFullscreen) {
+          try {
+            await stageShell.requestFullscreen({ navigationUI: "hide" });
+            updatePresentingState();
+            return;
+          } catch (error) {
+            // Fall back to an in-page fullscreen layer.
+          }
+        }
+        fallbackPresenting = true;
+        updatePresentingState();
+      }
+
+      async function exitPresentMode() {
+        if (isNativeFullscreen()) {
+          try {
+            await document.exitFullscreen();
+          } catch (error) {
+            // State is synchronized by fullscreenchange.
+          }
+        }
+        fallbackPresenting = false;
+        updatePresentingState();
+      }
+
+      function setupInstallPrompt() {
+        const installButton = document.getElementById("installBtn");
+        let deferredPrompt = null;
+        const isDesktopShell = new URLSearchParams(window.location.search).has("desktop") ||
+          Boolean(window.chrome && window.chrome.webview);
+        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+        if (isStandalone || isDesktopShell) {
+          installButton.hidden = true;
+          return;
+        }
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          deferredPrompt = event;
+          installButton.hidden = false;
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredPrompt = null;
+          installButton.hidden = true;
+          showToast("圣诞树工坊已安装到设备");
+        });
+
+        installButton.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          const promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          installButton.hidden = true;
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          showToast(choice.outcome === "accepted" ? "正在安装圣诞树工坊" : "已取消安装，可稍后再次尝试");
+        });
+      }
+
+      function registerOfflineSupport() {
+        if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+        if (new URLSearchParams(window.location.search).has("desktop") || (window.chrome && window.chrome.webview)) return;
+        const register = () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // The page remains fully functional online or when opened as a local file.
+          });
+        };
+        if (document.readyState === "complete") register();
+        else window.addEventListener("load", register, { once: true });
+      }
+
+      function bindActions() {
+        document.getElementById("randomBtn").addEventListener("click", randomizeDesign);
+        document.getElementById("resetBtn").addEventListener("click", resetDesign);
+        document.getElementById("downloadBtn").addEventListener("click", downloadImage);
+        document.getElementById("copyBtn").addEventListener("click", copyPalette);
+        document.getElementById("presentBtn").addEventListener("click", enterPresentMode);
+        document.getElementById("exitPresentBtn").addEventListener("click", exitPresentMode);
+        musicToggleButton.addEventListener("click", () => toggleChristmasMusic());
+        document.addEventListener("fullscreenchange", updatePresentingState);
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && fallbackPresenting) {
+            fallbackPresenting = false;
+            updatePresentingState();
+          }
+        });
+      }
+
+      function init() {
+        buildPresetButtons();
+        bindControls();
+        bindActions();
+        setupInstallPrompt();
+        registerOfflineSupport();
+        syncUIFromState();
+        snowParticles = buildSnowParticles();
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(() => {
+            resizeCanvas();
+          });
+          observer.observe(canvas);
+        }
+        window.addEventListener("resize", resizeCanvas);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) invalidate();
+        });
+
+        resizeCanvas();
+        window.requestAnimationFrame(frame);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init, { once: true });
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
