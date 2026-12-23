@@ -2183,13 +2183,96 @@
         const foliageBottom = baseY - treeHeight * 0.055;
         const trunkHeight = treeHeight * 0.145;
         const trunkWidth = Math.max(6, treeHeight * 0.078);
+        const groundY = baseY + treeHeight * 0.012;
+        const snowmanHeight = clamp(treeHeight * 0.19, 46, 108);
+        const snowmanBaseline = Math.min(height - 12, groundY + Math.max(26, treeHeight * 0.075));
+        const snowmanOffset = treeWidthPx * 0.5 + snowmanHeight * 0.62 + treeHeight * 0.025;
+        const leftSnowmanX = clamp(width * 0.5 - snowmanOffset, snowmanHeight * 0.52 + 10, width * 0.5);
+        const rightSnowmanX = clamp(width * 0.5 + snowmanOffset, width * 0.5, width - snowmanHeight * 0.52 - 10);
+        const snowmen = [
+          {
+            x: leftSnowmanX,
+            baseline: snowmanBaseline,
+            height: snowmanHeight,
+            facing: 1,
+            pose: "throw",
+            variant: 0
+          },
+          {
+            x: rightSnowmanX,
+            baseline: snowmanBaseline,
+            height: snowmanHeight,
+            facing: -1,
+            pose: "ready",
+            variant: 1
+          }
+        ];
+
+        if (width >= 720) {
+          const thirdHeight = snowmanHeight * 0.68;
+          const thirdX = width - thirdHeight * 0.62 - 12;
+          if (thirdX - rightSnowmanX > thirdHeight * 0.62) {
+            snowmen.unshift({
+              x: thirdX,
+              baseline: snowmanBaseline - thirdHeight * 0.08,
+              height: thirdHeight,
+              facing: -1,
+              pose: "guard",
+              variant: 2
+            });
+          }
+        }
+
+        const giftUnit = clamp(treeHeight * 0.105, 28, 56);
+        const giftBaseline = Math.min(height - 9, groundY + Math.max(25, treeHeight * 0.082));
+        const gifts = [
+          {
+            x: leftSnowmanX + (width * 0.5 - leftSnowmanX) * 0.30,
+            baseline: Math.max(groundY + 10, giftBaseline - giftUnit * 0.07),
+            size: giftUnit * 0.58,
+            variant: 3,
+            tilt: -0.08
+          },
+          {
+            x: width * 0.5 - trunkWidth * 2.6,
+            baseline: Math.max(groundY + 11, giftBaseline - giftUnit * 0.055),
+            size: giftUnit * 0.73,
+            variant: 2,
+            tilt: -0.055
+          },
+          {
+            x: width * 0.5 + trunkWidth * 2.72,
+            baseline: Math.max(groundY + 11, giftBaseline - giftUnit * 0.05),
+            size: giftUnit * 0.68,
+            variant: 3,
+            tilt: 0.065
+          },
+          {
+            x: width * 0.5 - trunkWidth * 0.86,
+            baseline: Math.min(height - 8, giftBaseline + giftUnit * 0.012),
+            size: giftUnit * 0.94,
+            variant: 0,
+            tilt: -0.025
+          },
+          {
+            x: width * 0.5 + trunkWidth * 1.04,
+            baseline: Math.min(height - 8, giftBaseline + giftUnit * 0.028),
+            size: giftUnit * 0.78,
+            variant: 1,
+            tilt: 0.035
+          }
+        ];
+
+        if (width < 720) {
+          gifts.splice(0, 1);
+        }
 
         return {
           width,
           height,
           cx: width * 0.5,
           baseY,
-          groundY: baseY + treeHeight * 0.012,
+          groundY,
           maxHeight,
           treeHeight,
           treeTop,
@@ -2200,7 +2283,11 @@
           trunkHeight,
           trunkWidth,
           starY: treeTop + treeHeight * 0.046,
-          starRadius: treeHeight * 0.051
+          starRadius: treeHeight * 0.051,
+          snowmanHeight,
+          snowmanBaseline,
+          snowmen,
+          gifts
         };
       }
 
@@ -2382,6 +2469,95 @@
         };
       }
 
+      function drawMoon(target, width, height) {
+        const radius = clamp(Math.min(width, height) * 0.047, 19, 46);
+        const x = width - Math.max(radius * 2.15, width * 0.09);
+        const y = width < 620
+          ? Math.max(height * 0.24, 142)
+          : Math.max(height * 0.18, 96);
+        const glowFactor = 0.45 + state.glowStrength / 100 * 0.55;
+        const moonColor = mix(state.lightColor, "#fff8dd", 0.72);
+        const moonEdge = mix(state.starColor, state.lightColor, 0.38);
+
+        target.save();
+        target.globalCompositeOperation = "screen";
+        const aura = target.createRadialGradient(x, y, radius * 0.35, x, y, radius * 4.25);
+        aura.addColorStop(0, rgba(mix(moonColor, "#ffffff", 0.45), 0.30 * glowFactor));
+        aura.addColorStop(0.26, rgba(moonColor, 0.17 * glowFactor));
+        aura.addColorStop(0.62, rgba(moonColor, 0.055 * glowFactor));
+        aura.addColorStop(1, rgba(moonColor, 0));
+        target.fillStyle = aura;
+        target.beginPath();
+        target.arc(x, y, radius * 4.25, 0, Math.PI * 2);
+        target.fill();
+        target.restore();
+
+        target.save();
+        target.shadowColor = rgba(mix(moonColor, state.starColor, 0.3), 0.8);
+        target.shadowBlur = radius * (0.55 + glowFactor * 0.5);
+        const disc = target.createRadialGradient(
+          x - radius * 0.34,
+          y - radius * 0.38,
+          radius * 0.06,
+          x,
+          y,
+          radius
+        );
+        disc.addColorStop(0, "#fffef4");
+        disc.addColorStop(0.42, moonColor);
+        disc.addColorStop(0.82, mix(moonColor, moonEdge, 0.42));
+        disc.addColorStop(1, mix(moonEdge, state.backgroundTop, 0.24));
+        target.fillStyle = disc;
+        target.beginPath();
+        target.arc(x, y, radius, 0, Math.PI * 2);
+        target.fill();
+        target.shadowBlur = 0;
+
+        target.beginPath();
+        target.arc(x, y, radius * 0.97, 0, Math.PI * 2);
+        target.clip();
+        const craterColor = mix(state.starColor, state.backgroundTop, 0.52);
+        const craters = [
+          [-0.30, -0.25, 0.18, 0.13],
+          [0.22, -0.34, 0.12, 0.10],
+          [0.34, 0.14, 0.22, 0.17],
+          [-0.12, 0.30, 0.15, 0.11],
+          [-0.45, 0.20, 0.09, 0.08]
+        ];
+        for (const [offsetX, offsetY, scaleX, scaleY] of craters) {
+          target.fillStyle = rgba(craterColor, 0.12);
+          target.beginPath();
+          target.ellipse(
+            x + offsetX * radius,
+            y + offsetY * radius,
+            scaleX * radius,
+            scaleY * radius,
+            -0.35,
+            0,
+            Math.PI * 2
+          );
+          target.fill();
+        }
+
+        const shade = target.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+        shade.addColorStop(0, "rgba(255,255,255,0.14)");
+        shade.addColorStop(0.48, "rgba(255,255,255,0)");
+        shade.addColorStop(1, "rgba(15,28,48,0.18)");
+        target.fillStyle = shade;
+        target.beginPath();
+        target.arc(x, y, radius, 0, Math.PI * 2);
+        target.fill();
+        target.restore();
+
+        target.save();
+        target.strokeStyle = rgba(mix(moonColor, "#ffffff", 0.55), 0.48);
+        target.lineWidth = Math.max(0.8, radius * 0.045);
+        target.beginPath();
+        target.arc(x, y, radius - target.lineWidth * 0.45, 0, Math.PI * 2);
+        target.stroke();
+        target.restore();
+      }
+
       function drawBackdrop(target, width, height) {
         const background = target.createLinearGradient(0, 0, width * 0.25, height);
         background.addColorStop(0, state.backgroundTop);
@@ -2437,6 +2613,7 @@
         vignette.addColorStop(1, "rgba(0,0,0,0.34)");
         target.fillStyle = vignette;
         target.fillRect(0, 0, width, height);
+        drawMoon(target, width, height);
       }
 
       function drawDistantSnow(target, width, height) {
@@ -2869,6 +3046,426 @@
         }
       }
 
+      function drawGift(target, gift) {
+        const palettes = [
+          { box: state.ornamentColor, ribbon: state.starColor },
+          { box: mix(state.ornamentColor, state.lightColor, 0.24), ribbon: mix(state.starColor, "#fff8e8", 0.56) },
+          { box: mix(state.treeColor, state.lightColor, 0.43), ribbon: state.ornamentColor },
+          { box: mix(state.lightColor, "#e5a52f", 0.22), ribbon: state.ornamentColor }
+        ];
+        const palette = palettes[gift.variant % palettes.length];
+        const boxColor = palette.box;
+        const ribbonColor = palette.ribbon;
+        const boxLight = mix(boxColor, "#ffffff", 0.23);
+        const boxDark = mix(boxColor, "#160b0b", 0.43);
+        const sideColor = mix(boxColor, "#100807", 0.36);
+        const topColor = mix(boxColor, "#ffffff", 0.30);
+        const ribbonLight = mix(ribbonColor, "#ffffff", 0.42);
+        const ribbonDark = mix(ribbonColor, "#231008", 0.32);
+        const height = gift.size;
+        const width = height * 1.12;
+        const bodyHeight = height * 0.72;
+        const depthX = height * 0.25;
+        const depthY = height * 0.18;
+        const lidHeight = height * 0.15;
+        const lidFrontY = -bodyHeight - lidHeight * 0.66;
+        const lidBackY = lidFrontY - depthY;
+        const lidWidth = width * 1.08;
+        const ribbonWidth = width * 0.17;
+        const horizontalRibbonY = -bodyHeight * 0.48;
+        const horizontalRibbonHeight = height * 0.145;
+        const bowX = depthX * 0.48;
+        const bowY = (lidFrontY + lidBackY) * 0.5 - height * 0.015;
+
+        target.save();
+        target.translate(gift.x, gift.baseline);
+        target.rotate(gift.tilt);
+
+        target.fillStyle = "rgba(0, 9, 18, 0.25)";
+        target.beginPath();
+        target.ellipse(depthX * 0.2, 1.5, width * 0.63, height * 0.095, 0, 0, Math.PI * 2);
+        target.fill();
+
+        const sideGradient = target.createLinearGradient(width * 0.5, 0, width * 0.5 + depthX, 0);
+        sideGradient.addColorStop(0, mix(sideColor, boxColor, 0.28));
+        sideGradient.addColorStop(1, boxDark);
+        target.fillStyle = sideGradient;
+        target.beginPath();
+        target.moveTo(width * 0.5, -bodyHeight);
+        target.lineTo(width * 0.5 + depthX, -bodyHeight - depthY);
+        target.lineTo(width * 0.5 + depthX, -depthY);
+        target.lineTo(width * 0.5, 0);
+        target.closePath();
+        target.fill();
+
+        const topGradient = target.createLinearGradient(0, -bodyHeight - depthY, width * 0.5, -bodyHeight);
+        topGradient.addColorStop(0, mix(topColor, "#ffffff", 0.14));
+        topGradient.addColorStop(1, mix(boxColor, boxDark, 0.18));
+        target.fillStyle = topGradient;
+        target.beginPath();
+        target.moveTo(-width * 0.5, -bodyHeight);
+        target.lineTo(width * 0.5, -bodyHeight);
+        target.lineTo(width * 0.5 + depthX, -bodyHeight - depthY);
+        target.lineTo(-width * 0.5 + depthX, -bodyHeight - depthY);
+        target.closePath();
+        target.fill();
+
+        const frontGradient = target.createLinearGradient(-width * 0.5, 0, width * 0.5, 0);
+        frontGradient.addColorStop(0, boxLight);
+        frontGradient.addColorStop(0.34, boxColor);
+        frontGradient.addColorStop(1, mix(boxColor, boxDark, 0.62));
+        target.fillStyle = frontGradient;
+        target.fillRect(-width * 0.5, -bodyHeight, width, bodyHeight);
+
+        if (gift.variant === 1 || gift.variant === 2) {
+          target.fillStyle = rgba(mix(boxColor, "#ffffff", 0.62), 0.32);
+          const dots = [
+            [-0.32, -0.26, 0.035],
+            [0.26, -0.20, 0.028],
+            [-0.18, -0.62, 0.030],
+            [0.34, -0.58, 0.038],
+            [0.05, -0.16, 0.025]
+          ];
+          for (const [dotX, dotY, dotRadius] of dots) {
+            target.beginPath();
+            target.arc(dotX * width, dotY * bodyHeight, dotRadius * height, 0, Math.PI * 2);
+            target.fill();
+          }
+        }
+
+        target.fillStyle = mix(topColor, boxDark, 0.18);
+        target.beginPath();
+        target.moveTo(-lidWidth * 0.5, lidFrontY);
+        target.lineTo(lidWidth * 0.5, lidFrontY);
+        target.lineTo(lidWidth * 0.5 + depthX, lidBackY);
+        target.lineTo(-lidWidth * 0.5 + depthX, lidBackY);
+        target.closePath();
+        target.fill();
+
+        target.fillStyle = boxDark;
+        target.beginPath();
+        target.moveTo(lidWidth * 0.5, lidFrontY);
+        target.lineTo(lidWidth * 0.5 + depthX, lidBackY);
+        target.lineTo(lidWidth * 0.5 + depthX, lidBackY + lidHeight);
+        target.lineTo(lidWidth * 0.5, lidFrontY + lidHeight);
+        target.closePath();
+        target.fill();
+
+        const lidGradient = target.createLinearGradient(-lidWidth * 0.5, 0, lidWidth * 0.5, 0);
+        lidGradient.addColorStop(0, mix(boxColor, "#ffffff", 0.32));
+        lidGradient.addColorStop(0.5, boxLight);
+        lidGradient.addColorStop(1, mix(boxColor, boxDark, 0.55));
+        target.fillStyle = lidGradient;
+        target.fillRect(-lidWidth * 0.5, lidFrontY, lidWidth, lidHeight);
+
+        target.fillStyle = rgba(mix(boxColor, "#ffffff", 0.65), 0.42);
+        target.fillRect(-lidWidth * 0.5, lidFrontY, lidWidth, Math.max(0.7, height * 0.018));
+
+        const ribbonGradient = target.createLinearGradient(-ribbonWidth * 0.5, 0, ribbonWidth * 0.5, 0);
+        ribbonGradient.addColorStop(0, ribbonLight);
+        ribbonGradient.addColorStop(0.46, ribbonColor);
+        ribbonGradient.addColorStop(1, ribbonDark);
+        target.fillStyle = ribbonGradient;
+        target.fillRect(-ribbonWidth * 0.5, lidFrontY - 0.5, ribbonWidth, -lidFrontY + 1);
+
+        const crossGradient = target.createLinearGradient(0, horizontalRibbonY, 0, horizontalRibbonY + horizontalRibbonHeight);
+        crossGradient.addColorStop(0, ribbonLight);
+        crossGradient.addColorStop(0.38, ribbonColor);
+        crossGradient.addColorStop(1, ribbonDark);
+        target.fillStyle = crossGradient;
+        target.fillRect(-lidWidth * 0.5, horizontalRibbonY, lidWidth, horizontalRibbonHeight);
+
+        target.fillStyle = rgba(ribbonLight, 0.70);
+        target.fillRect(-ribbonWidth * 0.08, lidFrontY, Math.max(0.7, ribbonWidth * 0.16), -lidFrontY);
+        target.fillRect(-lidWidth * 0.5, horizontalRibbonY + horizontalRibbonHeight * 0.16, lidWidth, Math.max(0.7, horizontalRibbonHeight * 0.16));
+
+        target.fillStyle = mix(ribbonColor, ribbonDark, 0.42);
+        target.beginPath();
+        target.moveTo(width * 0.5, horizontalRibbonY);
+        target.lineTo(width * 0.5 + depthX, horizontalRibbonY - depthY);
+        target.lineTo(width * 0.5 + depthX, horizontalRibbonY - depthY + horizontalRibbonHeight);
+        target.lineTo(width * 0.5, horizontalRibbonY + horizontalRibbonHeight);
+        target.closePath();
+        target.fill();
+
+        target.fillStyle = ribbonColor;
+        target.beginPath();
+        target.moveTo(-ribbonWidth * 0.5, lidFrontY);
+        target.lineTo(ribbonWidth * 0.5, lidFrontY);
+        target.lineTo(ribbonWidth * 0.5 + depthX, lidBackY);
+        target.lineTo(-ribbonWidth * 0.5 + depthX, lidBackY);
+        target.closePath();
+        target.fill();
+
+        const topCrossY = lidFrontY + (lidBackY - lidFrontY) * 0.46;
+        const topCrossHeight = Math.max(1.2, ribbonWidth * 0.56);
+        target.beginPath();
+        target.moveTo(-lidWidth * 0.5 + depthX * 0.42, topCrossY);
+        target.lineTo(lidWidth * 0.5 + depthX * 0.42, topCrossY);
+        target.lineTo(lidWidth * 0.5 + depthX * 0.58, topCrossY - topCrossHeight);
+        target.lineTo(-lidWidth * 0.5 + depthX * 0.58, topCrossY - topCrossHeight);
+        target.closePath();
+        target.fill();
+
+        target.fillStyle = ribbonDark;
+        target.beginPath();
+        target.moveTo(bowX - height * 0.03, bowY + height * 0.035);
+        target.quadraticCurveTo(bowX - height * 0.20, bowY + height * 0.21, bowX - height * 0.30, bowY + height * 0.13);
+        target.lineTo(bowX - height * 0.11, bowY + height * 0.015);
+        target.closePath();
+        target.fill();
+        target.beginPath();
+        target.moveTo(bowX + height * 0.03, bowY + height * 0.035);
+        target.quadraticCurveTo(bowX + height * 0.20, bowY + height * 0.21, bowX + height * 0.30, bowY + height * 0.13);
+        target.lineTo(bowX + height * 0.11, bowY + height * 0.015);
+        target.closePath();
+        target.fill();
+
+        function drawBowLoop(direction) {
+          target.fillStyle = direction < 0 ? ribbonColor : ribbonLight;
+          target.beginPath();
+          target.moveTo(bowX, bowY + height * 0.02);
+          target.bezierCurveTo(
+            bowX + direction * height * 0.06,
+            bowY - height * 0.25,
+            bowX + direction * height * 0.34,
+            bowY - height * 0.26,
+            bowX + direction * height * 0.30,
+            bowY - height * 0.035
+          );
+          target.bezierCurveTo(
+            bowX + direction * height * 0.27,
+            bowY + height * 0.10,
+            bowX + direction * height * 0.09,
+            bowY + height * 0.08,
+            bowX,
+            bowY + height * 0.02
+          );
+          target.closePath();
+          target.fill();
+          target.strokeStyle = rgba(ribbonDark, 0.42);
+          target.lineWidth = Math.max(0.65, height * 0.017);
+          target.stroke();
+        }
+
+        drawBowLoop(-1);
+        drawBowLoop(1);
+        const knotGradient = target.createRadialGradient(
+          bowX - height * 0.025,
+          bowY - height * 0.025,
+          0,
+          bowX,
+          bowY,
+          height * 0.095
+        );
+        knotGradient.addColorStop(0, ribbonLight);
+        knotGradient.addColorStop(0.52, ribbonColor);
+        knotGradient.addColorStop(1, ribbonDark);
+        target.fillStyle = knotGradient;
+        target.beginPath();
+        target.ellipse(bowX, bowY, height * 0.09, height * 0.075, 0, 0, Math.PI * 2);
+        target.fill();
+
+        target.strokeStyle = "rgba(255, 255, 255, 0.18)";
+        target.lineWidth = Math.max(0.65, height * 0.015);
+        target.strokeRect(-width * 0.5, -bodyHeight, width, bodyHeight);
+        target.restore();
+      }
+
+      function drawGifts(target) {
+        for (const gift of layout.gifts) {
+          drawGift(target, gift);
+        }
+      }
+
+      function drawSnowman(target, snowman) {
+        const scale = snowman.height / 100;
+        const lightSnow = "#fffef8";
+        const snowBase = mix(state.lightColor, "#eaf5fb", 0.86);
+        const snowShade = mix(state.backgroundTop, "#8fb4cf", 0.64);
+        const coal = "#202d3a";
+        const accent = snowman.variant === 0
+          ? state.ornamentColor
+          : snowman.variant === 1
+            ? mix(state.lightColor, state.ornamentColor, 0.24)
+            : mix(state.treeColor, state.lightColor, 0.46);
+        const accentLight = mix(accent, "#ffffff", 0.42);
+        const twig = mix(state.trunkColor, "#2a1911", 0.42);
+
+        function fillSnowBall(x, y, radius) {
+          const gradient = target.createRadialGradient(
+            x - radius * 0.36,
+            y - radius * 0.42,
+            radius * 0.05,
+            x,
+            y,
+            radius * 1.15
+          );
+          gradient.addColorStop(0, lightSnow);
+          gradient.addColorStop(0.34, snowBase);
+          gradient.addColorStop(0.78, mix(snowBase, snowShade, 0.28));
+          gradient.addColorStop(1, snowShade);
+          target.fillStyle = gradient;
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+          target.strokeStyle = rgba("#ffffff", 0.30);
+          target.lineWidth = 0.8;
+          target.stroke();
+        }
+
+        function drawTwigArm(points) {
+          target.beginPath();
+          target.moveTo(points[0][0], points[0][1]);
+          for (let index = 1; index < points.length; index += 1) {
+            target.lineTo(points[index][0], points[index][1]);
+          }
+          target.stroke();
+
+          const tip = points[points.length - 1];
+          target.beginPath();
+          target.moveTo(tip[0], tip[1]);
+          target.lineTo(tip[0] + 4, tip[1] - 4);
+          target.moveTo(tip[0], tip[1]);
+          target.lineTo(tip[0] - 2, tip[1] - 5);
+          target.stroke();
+        }
+
+        target.save();
+        target.translate(snowman.x, snowman.baseline);
+        target.scale(scale * snowman.facing, scale);
+        target.lineJoin = "round";
+        target.lineCap = "round";
+
+        target.fillStyle = "rgba(0, 9, 18, 0.22)";
+        target.beginPath();
+        target.ellipse(3, 0, 34, 6.5, 0, 0, Math.PI * 2);
+        target.fill();
+
+        target.strokeStyle = twig;
+        target.lineWidth = 3.2;
+        const backArm = snowman.pose === "guard"
+          ? [[-11, -56], [-24, -67], [-28, -82]]
+          : [[-11, -55], [-25, -47], [-34, -55]];
+        drawTwigArm(backArm);
+
+        fillSnowBall(0, -24, 25);
+        fillSnowBall(0, -56, 19);
+        fillSnowBall(0, -82, 15.5);
+
+        target.fillStyle = coal;
+        for (const [x, y, radius] of [[0, -61, 1.8], [0, -50, 1.8], [0, -38, 1.8]]) {
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+        }
+
+        target.save();
+        target.translate(9, -64);
+        target.rotate(0.12);
+        target.fillStyle = accent;
+        target.beginPath();
+        target.roundRect
+          ? target.roundRect(-3, -5, 8, 22, 3)
+          : target.rect(-3, -5, 8, 22);
+        target.fill();
+        target.fillStyle = rgba(accentLight, 0.72);
+        target.fillRect(-3, 1, 8, 2.2);
+        target.fillRect(-3, 9, 8, 2.2);
+        target.restore();
+
+        target.strokeStyle = accent;
+        target.lineWidth = 6;
+        target.beginPath();
+        target.moveTo(-15, -68);
+        target.quadraticCurveTo(0, -62, 15, -68);
+        target.stroke();
+        target.strokeStyle = rgba(accentLight, 0.62);
+        target.lineWidth = 1.3;
+        target.beginPath();
+        target.moveTo(-13, -70);
+        target.quadraticCurveTo(0, -64, 13, -70);
+        target.stroke();
+
+        target.fillStyle = coal;
+        target.beginPath();
+        target.arc(1.5, -86, 1.65, 0, Math.PI * 2);
+        target.arc(8.2, -86, 1.65, 0, Math.PI * 2);
+        target.fill();
+
+        target.fillStyle = "#f39a24";
+        target.beginPath();
+        target.moveTo(9.5, -82.2);
+        target.lineTo(25, -79.2);
+        target.lineTo(10.2, -77.6);
+        target.closePath();
+        target.fill();
+        target.strokeStyle = rgba("#9a5010", 0.44);
+        target.lineWidth = 0.8;
+        target.stroke();
+
+        target.fillStyle = coal;
+        for (const [x, y, radius] of [[6, -75.2, 1.15], [10.5, -73.8, 1.15], [14.6, -75.2, 1.15]]) {
+          target.beginPath();
+          target.arc(x, y, radius, 0, Math.PI * 2);
+          target.fill();
+        }
+
+        target.fillStyle = accent;
+        target.beginPath();
+        target.moveTo(-15.5, -88);
+        target.bezierCurveTo(-15, -102, 12.2, -105, 16.2, -88);
+        target.closePath();
+        target.fill();
+        target.fillStyle = mix(accent, "#ffffff", 0.20);
+        target.beginPath();
+        target.roundRect
+          ? target.roundRect(-17.5, -91, 36, 7, 3.2)
+          : target.rect(-17.5, -91, 36, 7);
+        target.fill();
+        target.fillStyle = mix(accentLight, "#ffffff", 0.36);
+        target.beginPath();
+        target.arc(2, -103.5, 5.2, 0, Math.PI * 2);
+        target.fill();
+
+        target.strokeStyle = twig;
+        target.lineWidth = 3.2;
+        let frontArm;
+        if (snowman.pose === "throw") {
+          frontArm = [[11, -52], [27, -62], [33, -80]];
+        } else if (snowman.pose === "guard") {
+          frontArm = [[10, -54], [24, -66], [22, -84]];
+        } else {
+          frontArm = [[11, -50], [26, -45], [37, -53]];
+        }
+        drawTwigArm(frontArm);
+
+        if (snowman.pose !== "throw") {
+          const hand = snowman.pose === "guard" ? [22, -85, 5.4] : [38, -54, 5.8];
+          fillSnowBall(hand[0], hand[1], hand[2]);
+        }
+        target.restore();
+      }
+
+      function drawSnowmen(target) {
+        for (const snowman of layout.snowmen) {
+          drawSnowman(target, snowman);
+        }
+      }
+
+      function getSnowmanHand(snowman) {
+        const scale = snowman.height / 100;
+        const local = snowman.pose === "throw"
+          ? { x: 33, y: -81 }
+          : snowman.pose === "guard"
+            ? { x: 22, y: -86 }
+            : { x: 38, y: -55 };
+        return {
+          x: snowman.x + snowman.facing * local.x * scale,
+          y: snowman.baseline + local.y * scale
+        };
+      }
+
       function drawStaticScene(target) {
         target.save();
         target.setTransform(scaleX, 0, 0, scaleY, 0, 0);
@@ -2882,6 +3479,8 @@
         drawLightWires(target);
         drawOrnaments(target);
         drawSnowGround(target, cssWidth, cssHeight, true);
+        drawGifts(target);
+        drawSnowmen(target);
 
         const bottomFade = target.createLinearGradient(0, cssHeight * 0.82, 0, cssHeight);
         bottomFade.addColorStop(0, "rgba(1, 8, 15, 0)");
@@ -3086,12 +3685,110 @@
         target.restore();
       }
 
+      function drawSnowballProjectile(target, time, speed, offset, start, end, arcHeight, radius) {
+        const phase = ((time * speed + offset) % 1 + 1) % 1;
+        const flightEnd = 0.78;
+        if (phase > flightEnd) return;
+        const progress = phase / flightEnd;
+
+        function pointAt(progressValue) {
+          return {
+            x: start.x + (end.x - start.x) * progressValue,
+            y: start.y + (end.y - start.y) * progressValue - Math.sin(Math.PI * progressValue) * arcHeight
+          };
+        }
+
+        target.save();
+        for (let step = 7; step >= 1; step -= 1) {
+          const trailProgress = clamp(progress - step * 0.022, 0, 1);
+          const trailPoint = pointAt(trailProgress);
+          target.fillStyle = `rgba(244, 251, 255, ${0.16 - step * 0.017})`;
+          target.beginPath();
+          target.arc(trailPoint.x, trailPoint.y, radius * (1 - step * 0.073), 0, Math.PI * 2);
+          target.fill();
+        }
+
+        const point = pointAt(progress);
+        target.shadowColor = "rgba(0, 10, 20, 0.34)";
+        target.shadowBlur = radius * 2.2;
+        target.shadowOffsetY = radius * 0.65;
+        const ballGradient = target.createRadialGradient(
+          point.x - radius * 0.35,
+          point.y - radius * 0.42,
+          radius * 0.05,
+          point.x,
+          point.y,
+          radius * 1.12
+        );
+        ballGradient.addColorStop(0, "#ffffff");
+        ballGradient.addColorStop(0.38, "#eff8fc");
+        ballGradient.addColorStop(0.82, "#bfd7e6");
+        ballGradient.addColorStop(1, "#7da5bf");
+        target.fillStyle = ballGradient;
+        target.beginPath();
+        target.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        target.fill();
+        target.restore();
+      }
+
+      function drawSnowballFight(target, time) {
+        const thrower = layout.snowmen.find((snowman) => snowman.pose === "throw");
+        const ready = layout.snowmen.find((snowman) => snowman.pose === "ready");
+        if (!thrower || !ready) return;
+
+        const throwerHand = getSnowmanHand(thrower);
+        const readyHand = getSnowmanHand(ready);
+        const projectileRadius = clamp(layout.snowmanHeight * 0.065, 3.1, 6.2);
+        const arcHeight = clamp(layout.snowmanHeight * 0.66, 34, 76);
+
+        drawSnowballProjectile(
+          target,
+          time,
+          0.22,
+          0.08,
+          throwerHand,
+          readyHand,
+          arcHeight,
+          projectileRadius
+        );
+        drawSnowballProjectile(
+          target,
+          time,
+          0.205,
+          0.55,
+          readyHand,
+          throwerHand,
+          arcHeight * 1.08,
+          projectileRadius * 0.94
+        );
+
+        const guard = layout.snowmen.find((snowman) => snowman.pose === "guard");
+        if (guard) {
+          const guardHand = getSnowmanHand(guard);
+          const targetPoint = {
+            x: ready.x - ready.height * 0.21,
+            y: ready.baseline - ready.height * 0.63
+          };
+          drawSnowballProjectile(
+            target,
+            time,
+            0.31,
+            0.31,
+            guardHand,
+            targetPoint,
+            arcHeight * 0.42,
+            projectileRadius * 0.84
+          );
+        }
+      }
+
       function drawDynamicScene(target, time) {
         target.save();
         target.setTransform(scaleX, 0, 0, scaleY, 0, 0);
         drawDynamicLights(target, time);
         drawDynamicSparkles(target, time);
         drawStar(target, time);
+        drawSnowballFight(target, time);
         drawDynamicSnow(target, time);
         target.restore();
       }
@@ -3187,9 +3884,12 @@
           drawLightWires(exportCtx);
           drawOrnaments(exportCtx);
           drawSnowGround(exportCtx, exportWidth, exportHeight, true);
+          drawGifts(exportCtx);
+          drawSnowmen(exportCtx);
           drawDynamicLights(exportCtx, time);
           drawDynamicSparkles(exportCtx, time);
           drawStar(exportCtx, time);
+          drawSnowballFight(exportCtx, time);
           drawDynamicSnow(exportCtx, time);
           exportCtx.restore();
         } finally {
