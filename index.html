@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>数据库题库 · 数据库设计与 SQL</title>
+  <title>课程复习题库 · 多科目</title>
   <style>
     :root {
       --bg: #f3f6fb;
@@ -240,6 +240,73 @@
       background: #f8de9f;
       font-weight: 800;
       font-size: 13px;
+    }
+
+    .subject-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .subject-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 68px;
+      padding: 13px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: #3d4c65;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease,
+        background 0.16s ease;
+    }
+
+    .subject-btn:hover {
+      transform: translateY(-1px);
+      border-color: #aebed7;
+      box-shadow: var(--shadow);
+    }
+
+    .subject-btn.active {
+      border-color: #6f96ea;
+      color: #173f9f;
+      background: linear-gradient(135deg, #eef4ff, #ffffff);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09), var(--shadow-sm);
+    }
+
+    .subject-name {
+      display: grid;
+      gap: 2px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .subject-name small {
+      color: #7a869b;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .subject-count {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #657189;
+      background: #edf2f8;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .subject-btn.active .subject-count {
+      color: #173f9f;
+      background: #dbe7ff;
     }
 
     .layout {
@@ -696,6 +763,11 @@
     .badge.algebra {
       color: #0369a1;
       background: #e0f2fe;
+    }
+
+    .badge.architecture {
+      color: #5b21b6;
+      background: #ede9fe;
     }
 
     .badge.correct {
@@ -1413,6 +1485,10 @@
     }
 
     @media (max-width: 460px) {
+      .subject-switch {
+        grid-template-columns: 1fr;
+      }
+
       .content-head {
         align-items: flex-start;
         flex-direction: column;
@@ -1487,9 +1563,9 @@
       <div class="hero-top">
         <div>
           <div class="eyebrow"><span class="eyebrow-dot"></span>Question Bank</div>
-          <h1>数据库设计与 SQL 题库</h1>
+          <h1>课程复习题库</h1>
           <p class="hero-subtitle">
-            已去除内容重复的题目，保留原有分组、题号和顺序。支持作答判分、查看答案与解析、错题回看和进度保存。
+            按科目进入对应题库。支持作答判分、查看答案与解析、错题回看和进度保存。
           </p>
         </div>
         <div class="hero-actions">
@@ -1517,9 +1593,11 @@
       </div>
     </header>
 
+    <nav class="subject-switch" id="subjectSwitch" aria-label="选择题库科目"></nav>
+
     <div class="source-note" role="note">
       <span class="source-note-icon">i</span>
-      <div>
+      <div id="scopeNoteText">
         已从累计 <strong>143 条题目记录</strong>中合并 <strong>26 道内容重复或几乎相同的题目</strong>，保留 <strong>117 道题</strong>。原分组、题号、顺序和题目内容均保持不变；旧题号中的作答记录会自动迁移到保留下来的版本。
       </div>
     </div>
@@ -1546,6 +1624,7 @@
                 <option value="all">全部题型</option>
                 <option value="single">单选题</option>
                 <option value="fill">填空题</option>
+                <option value="judge">判断题</option>
                 <option value="short">简答题</option>
               </select>
             </label>
@@ -3825,6 +3904,2009 @@
           }
         ],
         explanation: "笛卡尔积后属性数为两边属性数之和：3+5=8；元组数为两边元组数之积：4×6=24。"
+      },
+      {
+        id: "arch-01",
+        source: "软件体系结构 · 第1题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于软件体系结构与软件设计的关系，正确的是（　）",
+        options: [
+          { key: "A", text: "软件体系结构只有在编码完成后才能确定" },
+          { key: "B", text: "软件体系结构就是详细设计" },
+          { key: "C", text: "软件体系结构关注系统高层结构，软件设计还包括详细设计等内容" },
+          { key: "D", text: "软件体系结构只关注功能需求，不关注质量属性" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-02",
+        source: "软件体系结构 · 第2题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于“模型”的概念，下列说法正确的是（　）。",
+        options: [
+          { key: "A", text: "模型一旦建立就不能修改" },
+          { key: "B", text: "模型是对现实系统的完整复制，越详细越好" },
+          { key: "C", text: "模型只能用形式化语言表示，不能用图形表示" },
+          { key: "D", text: "模型是对无法直接观测对象的可视化描述或近似，是对现实的简化" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-03",
+        source: "软件体系结构 · 第3题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 MVC 架构中，哪个组件负责处理业务逻辑？",
+        options: [
+          { key: "A", text: "视图" },
+          { key: "B", text: "控制器" },
+          { key: "C", text: "以上都不是" },
+          { key: "D", text: "模型" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-04",
+        source: "软件体系结构 · 第4题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在面向对象软件的开发过程中，采用设计模式（　）。",
+        options: [
+          { key: "A", text: "可以保证程序的运行速度达到最优值" },
+          { key: "B", text: "可以复用相似问题的相同解决方案" },
+          { key: "C", text: "可以减少在设计和实现过程中需要创建的实例对象的数量" },
+          { key: "D", text: "允许在非面向对象程序设计语言中使用面向对象的概念" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-05",
+        source: "软件体系结构 · 第5题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "下列不属于调用返回架构风格的是（　）。",
+        options: [
+          { key: "A", text: "面向对象" },
+          { key: "B", text: "层次结构" },
+          { key: "C", text: "主程序/子程序" },
+          { key: "D", text: "黑板" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-06",
+        source: "软件体系结构 · 第6题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "当一个对象状态发生改变时，需要自动通知并更新多个依赖对象，适合采用（　）。",
+        options: [
+          { key: "A", text: "观察者模式" },
+          { key: "B", text: "工厂方法模式" },
+          { key: "C", text: "桥接模式" },
+          { key: "D", text: "装饰器模式" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-07",
+        source: "软件体系结构 · 第7题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "软件的可扩展性是指（　）。",
+        options: [
+          { key: "A", text: "软件多长时间不出问题" },
+          { key: "B", text: "该软件运行维护的难易程度" },
+          { key: "C", text: "软件出现 BUG 时能否继续使用功能" },
+          { key: "D", text: "为了满足未来可能的需求" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-08",
+        source: "软件体系结构 · 第8题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "以下（　）不属于行为型设计模式。",
+        options: [
+          { key: "A", text: "装饰器模式" },
+          { key: "B", text: "观察者模式" },
+          { key: "C", text: "命令模式" },
+          { key: "D", text: "策略模式" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-09",
+        source: "软件体系结构 · 第9题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "过滤器构件的特征不包括（　）。",
+        options: [
+          { key: "A", text: "不保留任何数据的状态" },
+          { key: "B", text: "对其它过滤器没有任何了解" },
+          { key: "C", text: "独立" },
+          { key: "D", text: "上下文相关" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-10",
+        source: "软件体系结构 · 第10题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "管道-过滤器体系结构风格中，当数据源不断产生，系统就需要对这些数据进行若干处理（分析、计算、转换等）。现有的解决方案是把系统分解为几个处理步骤，这些处理步骤之间通过数据流连接，一个步骤的输出是另一个步骤的输入。每个处理步骤是由一个（　）实现，处理步骤之间的数据传输由（　）负责。每个处理步骤都有一组输入和输出，过滤器从管道中读取输入的数据流，经过内部处理，然后产生输出数据流并写入管道中。",
+        options: [
+          { key: "A", text: "管道、构件" },
+          { key: "B", text: "过滤器、管道" },
+          { key: "C", text: "管道、过滤器" },
+          { key: "D", text: "过滤器、构件" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-11",
+        source: "软件体系结构 · 第11题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "B/S 体系结构本质上是三层 C/S 结构的一种特例。在 B/S 结构中，充当“应用服务器”角色，负责处理业务逻辑的通常是（　）",
+        options: [
+          { key: "A", text: "数据库服务器" },
+          { key: "B", text: "用户的手机或电脑" },
+          { key: "C", text: "浏览器" },
+          { key: "D", text: "Web 服务器/应用服务器" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-12",
+        source: "软件体系结构 · 第12题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "软件的易用性是指（　）。",
+        options: [
+          { key: "A", text: "该软件运行维护的难易程度" },
+          { key: "B", text: "系统从始到终的操作一致性" },
+          { key: "C", text: "软件多长时间不出问题" },
+          { key: "D", text: "问题 BUG 时能否继续使用功能" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-13",
+        source: "软件体系结构 · 第13题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于类图与对象图的关系，下列描述正确的是（　）。",
+        options: [
+          { key: "A", text: "二者语义互不相关，不能用于同一系统的建模" },
+          { key: "B", text: "对象图描述某一时刻系统中对象及其关系，可看作系统快照" },
+          { key: "C", text: "类图描述对象属性的具体取值，对象图描述类结构" },
+          { key: "D", text: "对象图只能在系统实现阶段使用" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-14",
+        source: "软件体系结构 · 第14题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "软件设计模式四要素通常不包括（　）。",
+        options: [
+          { key: "A", text: "模式名称" },
+          { key: "B", text: "解决方案" },
+          { key: "C", text: "具体源代码实现" },
+          { key: "D", text: "问题" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-15",
+        source: "软件体系结构 · 第15题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "易用性中的“用户满意度”主要是通过（　）方式来衡量的。",
+        options: [
+          { key: "A", text: "性能测试结果" },
+          { key: "B", text: "用户访谈和问卷" },
+          { key: "C", text: "代码质量分析" },
+          { key: "D", text: "安全漏洞报告" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-16",
+        source: "软件体系结构 · 第16题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "提升软件可用性策略的方向不包括（　）。",
+        options: [
+          { key: "A", text: "故障检测" },
+          { key: "B", text: "故障避免" },
+          { key: "C", text: "故障恢复" },
+          { key: "D", text: "延迟绑定时间" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-17",
+        source: "软件体系结构 · 第17题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "微服务架构（Microservices）将应用程序组织为小型的自治服务集合。下列不属于微服务架构核心特征的是（　）",
+        options: [
+          { key: "A", text: "每个服务可以独立部署、独立扩展" },
+          { key: "B", text: "围绕业务领域进行建模，职责单一" },
+          { key: "C", text: "所有微服务必须共用同一个庞大的中心数据库" },
+          { key: "D", text: "服务之间耦合松散，可以通过不同的技术栈实现" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-18",
+        source: "软件体系结构 · 第18题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "（　）不是数据流体系结构中构件的特征。",
+        options: [
+          { key: "A", text: "相互独立" },
+          { key: "B", text: "不共享状态" },
+          { key: "C", text: "不可用的数据也能驱动构件运行" },
+          { key: "D", text: "不知道前任/后继" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-19",
+        source: "软件体系结构 · 第19题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 Simon Brown 的 C4 模型中，如果一个单元能被单独部署、运行，或者独立存储数据（如一个微服务或一个数据库），它属于哪一层级？（　）",
+        options: [
+          { key: "A", text: "C4 代码" },
+          { key: "B", text: "C1 系统上下文" },
+          { key: "C", text: "C2 容器" },
+          { key: "D", text: "C3 组件" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-20",
+        source: "软件体系结构 · 第20题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "不属于软件体系结构的核心模型的最基本的是（　）。",
+        options: [
+          { key: "A", text: "连接件" },
+          { key: "B", text: "角色" },
+          { key: "C", text: "配置" },
+          { key: "D", text: "构件" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-21",
+        source: "软件体系结构 · 第21题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在软件体系结构的生命周期模型中，紧随“建立体系结构”之后的阶段是（　）。",
+        options: [
+          { key: "A", text: "测试" },
+          { key: "B", text: "设计" },
+          { key: "C", text: "问题定义" },
+          { key: "D", text: "需求分析" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-22",
+        source: "软件体系结构 · 第22题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "UML 中，用于扩展建模语言词汇、把通用机制改造成特定领域构造的机制是（　）。",
+        options: [
+          { key: "A", text: "实现" },
+          { key: "B", text: "泛化" },
+          { key: "C", text: "构造型" },
+          { key: "D", text: "依赖" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-23",
+        source: "软件体系结构 · 第23题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "以下（　）不能通过设计模式很好地解决。",
+        options: [
+          { key: "A", text: "指定对象的接口" },
+          { key: "B", text: "软件功能正确实现" },
+          { key: "C", text: "设计支持变化" },
+          { key: "D", text: "针对接口编程" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-24",
+        source: "软件体系结构 · 第24题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在仓库风格的体系结构中，（　）组件主要负责数据的存储和管理。",
+        options: [
+          { key: "A", text: "控制器" },
+          { key: "B", text: "中央数据结构" },
+          { key: "C", text: "过滤器" },
+          { key: "D", text: "客户端" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-25",
+        source: "软件体系结构 · 第25题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "以下（　）不是 MVC 风格的组件。",
+        options: [
+          { key: "A", text: "控制器" },
+          { key: "B", text: "视图" },
+          { key: "C", text: "模型" },
+          { key: "D", text: "数据库" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-26",
+        source: "软件体系结构 · 第26题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "活动图最适合用于（　）。",
+        options: [
+          { key: "A", text: "为业务工作流和操作建模" },
+          { key: "B", text: "描述类之间的静态继承关系" },
+          { key: "C", text: "描述软件构件在硬件节点上的部署" },
+          { key: "D", text: "为对象生命周期和响应对象建模" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-27",
+        source: "软件体系结构 · 第27题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于软件体系结构建模的种类，下列分类完全正确的一组是（　）。",
+        options: [
+          { key: "A", text: "结构模型、框架模型、动态模型、过程模型、功能模型" },
+          { key: "B", text: "静态模型、动态模型、部署模型" },
+          { key: "C", text: "结构模型、框架模型、动态模型" },
+          { key: "D", text: "逻辑模型、物理模型、过程模型、功能模型" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-28",
+        source: "软件体系结构 · 第28题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "下列属于 UML 建模元素中“行为元素”的是（　）。",
+        options: [
+          { key: "A", text: "包、子系统" },
+          { key: "B", text: "类、接口、协作" },
+          { key: "C", text: "注释" },
+          { key: "D", text: "交互、状态机" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-29",
+        source: "软件体系结构 · 第29题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 Kruchten 提出的“4+1 视图模型”中，主要描述系统并发性、分布性、容错能力等非功能性需求的是（　）。",
+        options: [
+          { key: "A", text: "开发视图" },
+          { key: "B", text: "逻辑视图" },
+          { key: "C", text: "进程视图" },
+          { key: "D", text: "物理视图" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-30",
+        source: "软件体系结构 · 第30题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "观察者模式定义了一种（　）的依赖关系。",
+        options: [
+          { key: "A", text: "一对一" },
+          { key: "B", text: "多对多" },
+          { key: "C", text: "其它选项皆可" },
+          { key: "D", text: "一对多" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-31",
+        source: "软件体系结构 · 第31题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "研究整个软件系统的体系结构，就是要寻求______、______、______的软件系统构造过程。",
+        blanks: [
+          { label: "第1空", display: "建构最快", answers: ["建构最快"] },
+          { label: "第2空", display: "成本最低", answers: ["成本最低"] },
+          { label: "第3空", display: "质量最好", answers: ["质量最好"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-32",
+        source: "软件体系结构 · 第32题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "软件设计模式的四个基本要素是______、______、______和______。",
+        blanks: [
+          { label: "第1空", display: "模式名称", answers: ["模式名称"] },
+          { label: "第2空", display: "问题", answers: ["问题"] },
+          { label: "第3空", display: "解决方案", answers: ["解决方案"] },
+          { label: "第4空", display: "效果", answers: ["效果"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-33",
+        source: "软件体系结构 · 第33题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "模型可以是结构化的，着重描述系统的______；也可以是行为化的，着重描述动态行为。",
+        blanks: [
+          { label: "第1空", display: "组织架构", answers: ["组织架构"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-34",
+        source: "软件体系结构 · 第34题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "设计模式中，______模式保证每个类只拥有一个对象，但不用全局对象来控制对象的实例化，而是自行实例化并向整个系统提供这个实例。",
+        blanks: [
+          { label: "第1空", display: "单例", answers: ["单例"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-35",
+        source: "软件体系结构 · 第35题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "软件体系结构的定义包括三个核心要素：组件、______和由它们构成的拓扑结构。",
+        blanks: [
+          { label: "第1空", display: "连接件", answers: ["连接件"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-36",
+        source: "软件体系结构 · 第36题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "模型可以是结构化的，着重描述系统的______；也可以是行为化的，着重描述动态行为。",
+        blanks: [
+          { label: "第1空", display: "组织架构", answers: ["组织架构"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-37",
+        source: "软件体系结构 · 第37题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "某系统需要每秒钟处理数万条股票交易信息，经过“风控校验”、“数据清洗”、“入库存储”三个独立环节，最适合采用______风格。",
+        blanks: [
+          { label: "第1空", display: "管道/过滤器", answers: ["管道/过滤器", "管道-过滤器"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-38",
+        source: "软件体系结构 · 第38题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "在仓库风格的体系结构中，组件______主要负责数据的存储和管理。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "中央数据结构／仓库",
+            answers: ["中央数据结构", "仓库"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-39",
+        source: "软件体系结构 · 第39题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "提升性能的策略可以从资源的______、______和资源的______三个方向出发。",
+        blanks: [
+          { label: "第1空", display: "需求", answers: ["需求"] },
+          { label: "第2空", display: "管理", answers: ["管理"] },
+          { label: "第3空", display: "仲裁", answers: ["仲裁"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-40",
+        source: "软件体系结构 · 第40题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "微服务架构风格中每个服务都是______，实现单一业务功能。",
+        blanks: [
+          { label: "第1空", display: "独立的", answers: ["独立的", "独立"] }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-41",
+        source: "软件体系结构 · 第41题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "状态图可用于为对象生命周期以及用户界面、设备等响应对象建模。（　）",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-42",
+        source: "软件体系结构 · 第42题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "面向对象风格不支持继承和多态。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "错误",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-43",
+        source: "软件体系结构 · 第43题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "绘制 C4 的 C3 组件图时，应把跨容器的调用内容全部混入同一张图，以展示完整链路。（　）",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "错误",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-44",
+        source: "软件体系结构 · 第44题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "通过生成具体质量属性场景来确定质量属性是开发人员的任务。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "错误",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-45",
+        source: "软件体系结构 · 第45题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "软件架构的功能属性即软件架构中满足功能性需求的属性。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-46",
+        source: "软件体系结构 · 第46题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "策略模式将一系列算法封装起来，并使它们可以相互替换。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-47",
+        source: "软件体系结构 · 第47题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "黑板系统中的黑板是一个全局的数据结构，用于存储问题的状态信息。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-48",
+        source: "软件体系结构 · 第48题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "适配器模式属于行为型设计模式。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "错误",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-49",
+        source: "软件体系结构 · 第49题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "可测试性的刺激源一般是开发者，不可能是用户。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "错误",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-50",
+        source: "软件体系结构 · 第50题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "在重构代码时，如果发现一个类承担了过多的职责，应该将其拆分成多个类，每个类只负责一个职责。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-02",
+        source: "6.2 客观复习题 · 第2题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "依据 C4 模型的“三问判定”，如果待描述对象是“系统外部的人员或外部系统”，应归入（　）。",
+        options: [
+          { key: "A", text: "C3 组件层" },
+          { key: "B", text: "C4 代码层" },
+          { key: "C", text: "C1 系统上下文层" },
+          { key: "D", text: "C2 容器层" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-03",
+        source: "6.2 客观复习题 · 第3题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "软件的可扩展性主要目的是（　）。",
+        options: [
+          { key: "A", text: "为了满足未来的需求" },
+          { key: "B", text: "为了降低系统的复杂度" },
+          { key: "C", text: "为了提高软件的性能" },
+          { key: "D", text: "为了满足现在的需求" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-06",
+        source: "6.2 客观复习题 · 第6题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于软件架构的功能性，以下描述正确的是？",
+        options: [
+          { key: "A", text: "指软件满足特定功能需求的程度" },
+          { key: "B", text: "仅与软件的性能指标相关" },
+          { key: "C", text: "所有软件具有相同的功能性要求" },
+          { key: "D", text: "功能性与可用性无关" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-07",
+        source: "6.2 客观复习题 · 第7题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "安全性（Security）主要关注的是（　）。",
+        options: [
+          { key: "A", text: "软件在不同操作系统上的兼容性。" },
+          { key: "B", text: "软件是否易于学习和使用。" },
+          { key: "C", text: "软件在受到恶意攻击时的保护能力。" },
+          { key: "D", text: "软件的开发周期。" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-08",
+        source: "6.2 客观复习题 · 第8题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在软件架构评估中，安全性评估主要包括哪方面？",
+        options: [
+          { key: "A", text: "响应时间" },
+          { key: "B", text: "系统的可移植性" },
+          { key: "C", text: "用户访问控制" },
+          { key: "D", text: "代码的可读性" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-10",
+        source: "6.2 客观复习题 · 第10题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "下列关于架构风格描述正确的是（　）。",
+        options: [
+          { key: "A", text: "批处理各个处理步骤可以并行执行" },
+          { key: "B", text: "管道-过滤器中的处理步骤在条件允许时可以并行执行" },
+          { key: "C", text: "黑板和管道-过滤器都是以数据为中心的体系结构风格的子风格" },
+          { key: "D", text: "客户端/服务器体系结构风格是基于资源均等，且为实现共享而提出的" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-15",
+        source: "6.2 客观复习题 · 第15题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在软件体系结构中，“连接件”的主要职责是（　）。",
+        options: [
+          { key: "A", text: "存储系统中的全部数据" },
+          { key: "B", text: "描述构件之间的交互方式与通信规则" },
+          { key: "C", text: "表示用户界面的布局结构" },
+          { key: "D", text: "替代所有构件实现业务功能" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-16",
+        source: "6.2 客观复习题 · 第16题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "解释器风格的构件中包含了三个关键的存储环境，下列（　）不属于这三个存储环境。",
+        options: [
+          { key: "A", text: "源代码被解释执行的进度" },
+          { key: "B", text: "外部输入程序的编译缓存区" },
+          { key: "C", text: "解释引擎当前的工作状态" },
+          { key: "D", text: "伪码的数据存储区" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-17",
+        source: "6.2 客观复习题 · 第17题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "三层C/S架构相较于两层C/S架构，最大的优势是引入了“应用服务器(业务逻辑层)”。这一改变带来的直接好处是（　）",
+        options: [
+          { key: "A", text: "实现了“瘦客户端”，当业务规则改变时，只需更新应用服务器，无需更新所有客户端" },
+          { key: "B", text: "使得数据库的容量可以无限扩展" },
+          { key: "C", text: "彻底不需要网络连接了" },
+          { key: "D", text: "降低了开发难度，所有人只需写前端界面" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-18",
+        source: "6.2 客观复习题 · 第18题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 MVC 风格中，负责接收用户输入、调用模型，并选择视图进行响应的是（　）",
+        options: [
+          { key: "A", text: "Controller（控制器）" },
+          { key: "B", text: "View（视图）" },
+          { key: "C", text: "Model（模型）" },
+          { key: "D", text: "Database（数据库）" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-20",
+        source: "6.2 客观复习题 · 第20题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "软件的可修改性是指（　）。",
+        options: [
+          { key: "A", text: "系统适应变化的能力" },
+          { key: "B", text: "改正、改动和改进该软件的难易程度" },
+          { key: "C", text: "系统或软件能够快速地以较高的性价比对系统进行变更的能力" },
+          { key: "D", text: "在规定的条件下和规定的时间区间完成规定功能的能力" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-21",
+        source: "6.2 客观复习题 · 第21题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "以下不属于软件体系结构的意义的是（　）。",
+        options: [
+          { key: "A", text: "软件体系结构是可传递和可重用的模型" },
+          { key: "B", text: "体系结构是风险承担者（利益相关者）进行交流的手段" },
+          { key: "C", text: "体系结构是早期设计决策的体系" },
+          { key: "D", text: "软件体系结构节省了软件开发周期" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-22",
+        source: "6.2 客观复习题 · 第22题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 UML 2.0 的 13 种标准图中，属于动态视图的是（　）。",
+        options: [
+          { key: "A", text: "通信图" },
+          { key: "B", text: "组件图" },
+          { key: "C", text: "部署图" },
+          { key: "D", text: "包图" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-23",
+        source: "6.2 客观复习题 · 第23题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "外观模式的意图是（　）。",
+        options: [
+          { key: "A", text: "将对象与接口相匹配" },
+          { key: "B", text: "简化现有系统的使用方法" },
+          { key: "C", text: "分离对象" },
+          { key: "D", text: "提供对象" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-26",
+        source: "6.2 客观复习题 · 第26题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在Perry & Wolf对软件体系结构的定义中，（　）是被加工的信息。",
+        options: [
+          { key: "A", text: "数据构件" },
+          { key: "B", text: "连接构件" },
+          { key: "C", text: "处理构件" },
+          { key: "D", text: "接口构件" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-28",
+        source: "6.2 客观复习题 · 第28题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于软件体系结构的定义，以下说法最准确的是（　）",
+        options: [
+          { key: "A", text: "只有大型系统才需要软件体系结构，小型系统不存在体系结构" },
+          { key: "B", text: "软件体系结构由组件、连接件以及它们交互形成的拓扑结构组成" },
+          { key: "C", text: "软件体系结构是系统的算法和数据结构的选择" },
+          { key: "D", text: "软件体系结构就是程序的源代码组织结构" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-31",
+        source: "6.2 客观复习题 · 第31题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "在C4模型中，L3______图的作用是将L2中的某一个容器进一步放大，以展示其内部的结构。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "组件",
+            answers: ["组件"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-32",
+        source: "6.2 客观复习题 · 第32题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "结构化方法的核心思想是将程序按功能分解为______，面向对象方法则进一步将数据和操作封装为______。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "模块",
+            answers: ["模块"]
+          },
+          {
+            label: "第2空",
+            display: "对象",
+            answers: ["对象"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-39",
+        source: "6.2 客观复习题 · 第39题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "MVC 中 M指______，V指______，C指______。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "模型; model; Model",
+            answers: ["模型", "model", "Model"]
+          },
+          {
+            label: "第2空",
+            display: "视图; View; view",
+            answers: ["视图", "View", "view"]
+          },
+          {
+            label: "第3空",
+            display: "控制器; Controller; controller",
+            answers: ["控制器", "Controller", "controller"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-40",
+        source: "6.2 客观复习题 · 第40题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "独立构件风格中的事件系统，其构件包括事件源、______和事件管理器。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "事件处理器",
+            answers: ["事件处理器"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-41",
+        source: "6.2 客观复习题 · 第41题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "简单工厂（静态工厂）设计模式不符合开闭原则。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-42",
+        source: "6.2 客观复习题 · 第42题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "质量属性场景的响应衡量指标用于规定系统对刺激做出响应后必须达到的可量化程度。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-49",
+        source: "6.2 客观复习题 · 第49题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "主程序/子程序风格通常采用单线程控制，通过对子程序的调用与返回组织程序进行。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective-50",
+        source: "6.2 客观复习题 · 第50题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "面向对象风格中，对象通过方法调用交互，封装使对象内部实现对外部隐藏。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-01",
+        source: "6.2 客观复习题（第二组） · 第1题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在面向对象设计中，（　）设计模式的主要目的是更高效地创建对象，从而增加系统的灵活性和可扩展性。",
+        options: [
+          { key: "A", text: "创建型" },
+          { key: "B", text: "其它三个选项皆可" },
+          { key: "C", text: "行为型" },
+          { key: "D", text: "结构型" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-07",
+        source: "6.2 客观复习题（第二组） · 第7题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于 C4 模型的绘制建议，下列说法正确的是（　）。",
+        options: [
+          { key: "A", text: "第 1 层必须绘制，其余可省略" },
+          { key: "B", text: "四个层次任何项目都必须全部绘制" },
+          { key: "C", text: "大多数项目绘制到第 3 层即可，第 4 层通常仅在必要时绘制" },
+          { key: "D", text: "第 4 层是唯一必须绘制的层次" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-10",
+        source: "6.2 客观复习题（第二组） · 第10题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "针对两层C/S软件架构的缺点，三层C/S架构应运而生，在三层C/S架构中，增加了一个（　）。三层C/S架构是将应用功能分成表示层、功能层和（　）三个部分。",
+        options: [
+          { key: "A", text: "数据服务器、业务层" },
+          { key: "B", text: "数据服务器、数据层" },
+          { key: "C", text: "应用服务器、数据层" },
+          { key: "D", text: "应用服务器、业务层" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-12",
+        source: "6.2 客观复习题（第二组） · 第12题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在软件体系结构中，负责完成组件之间信息交换和行为联系的专用组件是（　）",
+        options: [
+          { key: "A", text: "接口" },
+          { key: "B", text: "连接件" },
+          { key: "C", text: "数据库" },
+          { key: "D", text: "模块" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-19",
+        source: "6.2 客观复习题（第二组） · 第19题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "质量属性场景中，（　）是用来描述影响系统的事件",
+        options: [
+          { key: "A", text: "制品" },
+          { key: "B", text: "刺激" },
+          { key: "C", text: "刺激源" },
+          { key: "D", text: "环境" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-29",
+        source: "6.2 客观复习题（第二组） · 第29题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在抽象工厂模式中，ConcreteFactory类的作用是（　）。",
+        options: [
+          { key: "A", text: "定义产品的公共接口" },
+          { key: "B", text: "实现创建一组相关或依赖对象的具体逻辑" },
+          { key: "C", text: "定义创建对象的接口" },
+          { key: "D", text: "管理不同工厂之间的依赖关系" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-32",
+        source: "6.2 客观复习题（第二组） · 第32题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "策略模式中定义一系列算法，将每个算法封装成______，并使它们可以相互替换。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "策略",
+            answers: ["策略"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-33",
+        source: "6.2 客观复习题（第二组） · 第33题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "微服务体系结构风格中每个服务都是______，实现单一业务功能。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "独立的",
+            answers: ["独立的", "独立"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-37",
+        source: "6.2 客观复习题（第二组） · 第37题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "GOF归纳总结的23种设计模式中，创建型设计模式包括工厂模式（工厂方法模式）、抽象工厂模式、______模式、原型模式和建造者模式。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "单例",
+            answers: ["单例"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-40",
+        source: "6.2 客观复习题（第二组） · 第40题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "在MVC架构中，______负责展示数据，______负责处理业务逻辑，而______负责协调两者之间的交互。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "视图; View;view",
+            answers: ["视图", "View", "view"]
+          },
+          {
+            label: "第2空",
+            display: "模型; Model;model",
+            answers: ["模型", "Model", "model"]
+          },
+          {
+            label: "第3空",
+            display: "控制器; Controller;controller",
+            answers: ["控制器", "Controller", "controller"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-42",
+        source: "6.2 客观复习题（第二组） · 第42题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "微服务架构要求所有服务共用同一个集中式数据库，以保证数据一致。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "错误",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-47",
+        source: "6.2 客观复习题（第二组） · 第47题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "C4模型的 L3 组件图用于展示容器内部的模块划分和职责。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective2-50",
+        source: "6.2 客观复习题（第二组） · 第50题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "虽然C4模型定义了L4代码图用于展示组件内部的类、接口和方法等实现细节，但在实际软件工程项目中，通常建议优先通过IDE工具自动生成此类图表，或者仅在极少数关键复杂逻辑处手动绘制，以避免高昂的维护成本。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-13",
+        source: "6.2 客观复习题（第三组） · 第13题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 Rational 的“4+1”视图术语中，包含类、接口及类之间协作，主要支持系统功能性需求的是（　）。",
+        options: [
+          { key: "A", text: "设计视图" },
+          { key: "B", text: "部署视图" },
+          { key: "C", text: "实现视图" },
+          { key: "D", text: "用例视图" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-16",
+        source: "6.2 客观复习题（第三组） · 第16题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "在 Kruchten 的“4+1”视图模型中，场景视图的作用是（　）。",
+        options: [
+          { key: "A", text: "专门描述系统的硬件拓扑结构" },
+          { key: "B", text: "把四个视图有机联系起来，是重要的需求抽象" },
+          { key: "C", text: "仅用于向程序员说明代码实现细节" },
+          { key: "D", text: "取代其余四个视图，成为唯一需要绘制的视图" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-20",
+        source: "6.2 客观复习题（第三组） · 第20题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "不属于软件体系结构的核心模型的最基本的元素是（　）。",
+        options: [
+          { key: "A", text: "连接件" },
+          { key: "B", text: "角色" },
+          { key: "C", text: "配置" },
+          { key: "D", text: "构件" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-27",
+        source: "6.2 客观复习题（第三组） · 第27题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "当需要将一个已有类的接口转换成客户端期望的另一个接口，使原本不兼容的类能够协同工作时，适合采用（　）。",
+        options: [
+          { key: "A", text: "迭代器模式" },
+          { key: "B", text: "适配器模式" },
+          { key: "C", text: "策略模式" },
+          { key: "D", text: "单例模式" }
+        ],
+        answer: "B",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-28",
+        source: "6.2 客观复习题（第三组） · 第28题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "MVC风格中，负责核心功能与数据部分的是（　）。",
+        options: [
+          { key: "A", text: "模型层" },
+          { key: "B", text: "控制层" },
+          { key: "C", text: "视图层" },
+          { key: "D", text: "数据层" }
+        ],
+        answer: "A",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-29",
+        source: "6.2 客观复习题（第三组） · 第29题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "某电商系统在“订单创建”后发布“订单已创建”事件，库存服务，通知服务，积分服务等多个服务各自均收到该事件并分别处理。该场景采用的是（　）。",
+        options: [
+          { key: "A", text: "调用-返回风格" },
+          { key: "B", text: "点对点模式" },
+          { key: "C", text: "管道-过滤器模式" },
+          { key: "D", text: "发布-订阅模式" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-31",
+        source: "6.2 客观复习题（第三组） · 第31题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "性能是指系统的响应能力。经常用单位时间内所处理______或系统完成某个事务处理所需的时间来对性能进行定量的表示。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "事件数量; 事务数量; 事务的数量",
+            answers: ["事件数量", "事务数量", "事务的数量"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-34",
+        source: "6.2 客观复习题（第三组） · 第34题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "C2 容器图中的“容器”是指能够被单独部署、运行、重启或独立存储数据的______。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "运行单元",
+            answers: ["运行单元"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-35",
+        source: "6.2 客观复习题（第三组） · 第35题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "桥接模式将类的抽象部分与它的______分离，使二者可以独立变化。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "实现;实现部分",
+            answers: ["实现", "实现部分"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-36",
+        source: "6.2 客观复习题（第三组） · 第36题",
+        subject: "architecture",
+        category: "architecture",
+        type: "fill",
+        stem: "设计模式的基本成分包括______、______、______、______。",
+        blanks: [
+          {
+            label: "第1空",
+            display: "模式名称",
+            answers: ["模式名称"]
+          },
+          {
+            label: "第2空",
+            display: "问题",
+            answers: ["问题"]
+          },
+          {
+            label: "第3空",
+            display: "解决方案",
+            answers: ["解决方案"]
+          },
+          {
+            label: "第4空",
+            display: "效果",
+            answers: ["效果"]
+          }
+        ],
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-41",
+        source: "6.2 客观复习题（第三组） · 第41题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "分层风格中，上层可以调用下层，而下层不应反向依赖上层。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-44",
+        source: "6.2 客观复习题（第三组） · 第44题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "在核心模型中，连接件作为交互机制，既可以是管道、过程调用、事件广播等简单形式，也可以是客户/服务器通信协议等复杂形式。（　）",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective3-45",
+        source: "6.2 客观复习题（第三组） · 第45题",
+        subject: "architecture",
+        category: "architecture",
+        type: "judge",
+        stem: "迭代器模式可以在不暴露聚合对象内部表示的情况下，顺序访问其元素。",
+        options: [
+          { key: "正确", displayKey: "对", text: "正确" },
+          { key: "错误", displayKey: "错", text: "错误" }
+        ],
+        answer: "正确",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective4-01",
+        source: "6.2 客观复习题（第四组） · 第1题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "关于客户端/服务器（C/S）和浏览器/服务器（B/S）架构的说法，下列选项中哪一项是错误的（　）。",
+        options: [
+          { key: "A", text: "在三层C/S架构中，相比两层的C/S架构新增了独立的应用服务器层" },
+          { key: "B", text: "分层架构设计有助于提升系统的可扩展性和可维护性" },
+          { key: "C", text: "典型的两层C/S架构由表示层、业务层两部分组成" },
+          { key: "D", text: "B/S架构是一种特殊的三层C/S架构" }
+        ],
+        answer: "C",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-objective4-20",
+        source: "6.2 客观复习题（第四组） · 第20题",
+        subject: "architecture",
+        category: "architecture",
+        type: "single",
+        stem: "软件性能通常是指（　）。",
+        options: [
+          { key: "A", text: "软件维护代价" },
+          { key: "B", text: "软件运行速度" },
+          { key: "C", text: "软件开发时间" },
+          { key: "D", text: "时间-空间效率" }
+        ],
+        answer: "D",
+        explanation: "答案严格按截图中的“正确答案”录入。"
+      },
+      {
+        id: "arch-app-01",
+        source: "综合应用复习题 · 第1题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `简述软件体系结构建模 5 种模型，给出每种模型的解释说明。`,
+        referenceAnswer: `软件体系结构建模通常包括以下五种模型：
+
+1. 结构模型：描述系统由哪些构件组成，以及构件之间的连接关系，侧重系统的静态结构。
+2. 框架模型：描述系统的总体框架、基本结构以及构件之间的组织方式。
+3. 动态模型：描述系统运行过程中构件之间的交互、通信和行为变化。
+4. 过程模型：描述系统的开发过程、构件的开发步骤以及体系结构的演化过程。
+5. 功能模型：描述系统需要实现的功能，以及各构件承担的功能和职责。
+
+记忆关键词：
+• 结构模型：由什么组成。
+• 框架模型：如何组织。
+• 动态模型：运行时如何交互。
+• 过程模型：如何开发和演化。
+• 功能模型：能够实现什么功能。`,
+        explanation: "参考答案按截图给出的内容录入。"
+      },
+      {
+        id: "arch-app-02",
+        source: "综合应用复习题 · 第2题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `画出完整的 Kruchten “4+1”视图模型。`,
+        referenceAnswer: `Kruchten「4+1」视图模型由四个主要视图和一个场景视图组成：
+
+1. 逻辑视图：描述系统的功能需求，主要关注类、对象及其关系。
+2. 开发视图：描述软件在开发环境中的组织结构，主要关注模块、组件和程序包。
+3. 进程视图：描述系统运行时的进程、线程以及并发和同步机制。
+4. 物理视图：描述软件在硬件环境中的部署方式，以及软件与硬件节点之间的关系。
+5. 场景视图：通过用例或场景描述系统的主要功能，连接和验证其他四个视图。
+
+完整结构图：
+
+                     Kruchten「4+1」视图模型
+
+          逻辑视图                         开发视图
+      功能、类、对象                 模块、组件、程序包
+
+          进程视图                         物理视图
+      进程、线程、并发                 硬件节点、部署
+
+                          ↕
+                    场景视图（+1）
+            用例、场景，连接并验证其他四个视图
+
+考试画图时：四个视图围绕场景视图，场景视图位于中心或下方，并用连线表示关联。`,
+        explanation: "参考答案按截图给出的内容录入。"
+      },
+      {
+        id: "arch-app-03",
+        source: "综合应用复习题 · 第3题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `简述 C4 模型中包含哪四层？分别描述每层的内容。`,
+        referenceAnswer: `C4 模型包含四个层次：
+
+1. 系统上下文图（Context）：描述系统与外部用户、其他系统之间的关系，明确系统的边界和使用者。
+2. 容器图（Container）：描述系统内部的容器，例如 Web 应用、数据库、服务器等，以及容器之间的通信关系。
+3. 组件图（Component）：描述容器内部的组件，以及各组件的职责和相互关系。
+4. 代码图（Code）：描述组件内部的代码实现结构，例如类、接口及其关系。
+
+C4 四层结构图：
+第 1 层：系统上下文图 Context——系统与用户、外部系统的关系
+↓
+第 2 层：容器图 Container——Web 应用、数据库、服务等
+↓
+第 3 层：组件图 Component——容器内部的组件、职责及关系
+↓
+第 4 层：代码图 Code——类、接口及代码组织结构
+
+记忆口诀：上下文看系统，容器看应用，组件看职责，代码看实现。`,
+        explanation: "参考答案按截图给出的内容录入。"
+      },
+      {
+        id: "arch-app-04",
+        source: "综合应用复习题 · 第4题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `画出 MVC 风格工作机制的拓扑结构图。`,
+        referenceAnswer: `MVC 是一种软件架构设计模式，将系统分为三个部分：
+
+1. Model（模型）：负责数据管理和业务逻辑。
+2. View（视图）：负责数据展示和用户界面。
+3. Controller（控制器）：接收用户请求，处理输入，并协调模型和视图。
+
+MVC 工作机制拓扑结构图：
+
+                         用户（User）
+                              ↓
+                         用户输入请求
+                              ↓
+                    Controller（控制器）
+                 接收请求、处理输入、协调工作
+                    ↙                   ↘
+            更新或查询数据          选择或返回视图
+                    ↓                   ↓
+            Model（模型）         View（视图）
+             数据与业务逻辑        用户界面与数据展示
+                    ↓
+            模型数据提供给视图，视图展示结果
+                    ↓
+                       用户看到最终界面
+
+工作流程：
+1. 用户向 Controller 发送请求。
+2. Controller 接收请求并调用 Model。
+3. Model 处理业务逻辑并更新数据。
+4. Controller 选择相应的 View。
+5. View 获取模型数据并展示给用户。
+
+注意：Model 负责数据和业务逻辑，View 负责展示，Controller 负责接收和协调。实际 MVC 实现中，View 可以观察 Model 的数据变化并更新界面。`,
+        explanation: "参考答案按截图给出的内容录入。"
+      },
+      {
+        id: "arch-app-05",
+        source: "综合应用复习题 · 第5题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某互联网公司正在开发一套“在线协同文档编辑系统”，系统支持多用户实时查看和修改同一文档。为了保证系统的安全性和可维护性，架构师将系统划分为三个核心层次。最上层是运行在用户电脑上的“Web 客户端”，负责提供 UI 界面、捕获用户的键盘输入；中间层是部署在云端的“业务逻辑服务器”，负责处理文档冲突解决（OT 算法）、权限校验和版本控制；最底层是“分布式数据库集群”，负责文档的持久化存储。客户端不能直接访问数据库，必须通过 HTTP 协议向业务逻辑服务器发送请求，业务逻辑服务器再通过 SQL 调用与数据库进行交互。
+
+说明：
+（a）系统具有严格的调用顺序，第 N 层只能调用第 N+1 层提供的服务，严禁跨层调用或反向调用。
+（b）每一层都对外提供统一的接口，并隐藏了内部的实现细节（如客户端不知道服务器用的是什么数据库）。
+（c）只要接口不变，某层的内部发生重大改变（如将关系型数据库替换为 NoSQL 数据库），都不会影响其他层的正常使用。
+
+根据上述描述，请回答如下问题：
+（1）该子系统采用了哪两种经典软件体系结构风格？
+（2）根据题目的描述列出对应风格的构件和连接件分别有哪些？
+（3）写出对应体系结构风格的拓扑结构/约束，并结合题目给出理由。`,
+        referenceAnswer: `（1）体系结构风格：
+1. 分层架构风格（Layered Architecture）。
+2. 三层 C/S（三层客户端/服务器）架构风格；它也可以看作分层架构在三层客户端/服务器系统中的具体应用。
+
+（2）构件和连接件：
+分层架构：
+• 构件：Web 客户端、业务逻辑服务器、分布式数据库集群。
+• 连接件：层间调用连接。Web 客户端通过 HTTP 请求/响应调用业务逻辑服务器；业务逻辑服务器通过 SQL 调用访问分布式数据库集群。
+
+三层 C/S：
+• 构件：表示层/Web 客户端、功能层（业务逻辑层）/业务逻辑服务器、数据层/分布式数据库集群。
+• 连接件：HTTP 通信连接和 SQL 数据库访问连接。
+
+（3）拓扑结构/约束及理由：
+拓扑结构为：
+Web 客户端 → 业务逻辑服务器 → 分布式数据库集群。
+
+约束：
+① 系统按表示层、业务逻辑层、数据层自上而下组织，只能由上层调用相邻的下层；
+② 严禁跨层调用和反向调用，客户端不能直接访问数据库；
+③ 每层通过统一接口对外提供服务，并隐藏内部实现；
+④ 只要接口保持不变，下层实现的变化不会影响上层。
+
+理由：题中（a）规定了第 N 层只能调用第 N+1 层，体现严格的分层调用约束；（b）规定各层提供统一接口并隐藏实现，符合分层架构的信息隐藏原则；（c）说明关系型数据库替换为 NoSQL 数据库时上层不受影响，体现层间松散耦合和可替换性。三层 C/S 的表示层、功能层、数据层分别对应 Web 客户端、业务逻辑服务器和分布式数据库集群。`,
+        explanation: "参考答案已根据题目要求补充完整。"
+      },
+      {
+        id: "arch-app-06",
+        source: "综合应用复习题 · 第6题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某网络安全公司开发了一套“网络入侵检测与日志分析”子系统。网络设备捕获的原始数据包进入系统后，按流程依次进行自动处理：首先进行“协议解析”（解析出 TCP/IP 等协议），然后进行“数据清洗”（去除无用头部信息），接着进行“特征提取”（提取访问频率、Payload 特征），将提取的特征送入“规则匹配引擎”进行比对检测。如果发现恶意攻击特征，系统会生成“告警事件”，最后统一写入“日志存储/安全控制台”，供管理员查看。
+
+说明：
+（a）每个处理步骤由一个独立的模块完成，模块之间通过缓冲区（或队列）传递数据。
+（b）每个模块只需关注接收的数据包格式和输出的特征格式，对数据的来源和最终去向毫不知情。
+（c）安全分析人员可以随时更换某个模块（如用更先进的机器学习算法替换“特征提取”模块），或者调整检测步骤的顺序，而不会导致其他模块崩溃。
+
+根据上述描述，请回答如下问题：
+（1）该子系统采用了哪种经典软件体系结构风格？
+（2）根据题目的描述列出构件和连接件有哪些？
+（3）写出该体系结构风格的拓扑结构/约束，并结合题目给出理由。`,
+        referenceAnswer: `（1）体系结构风格：
+该子系统采用管道-过滤器（Pipe-and-Filter）体系结构风格。
+
+（2）构件和连接件：
+• 过滤器构件：原始数据包输入/捕获模块、协议解析器、数据清洗模块、特征提取模块、规则匹配引擎、告警生成模块、日志存储/安全控制台输出模块。
+• 管道连接件：各处理步骤之间的缓冲区或队列。它们把前一模块的输出数据流转送给后一模块。
+
+（3）拓扑结构、约束及理由：
+拓扑结构为一条按处理顺序连接的数据流管道：
+原始数据包 → 协议解析 → 数据清洗 → 特征提取 → 规则匹配 → 告警生成 → 日志存储/安全控制台。
+
+约束与特征：
+① 每个处理步骤由独立过滤器完成，过滤器只对输入数据执行转换并产生输出；
+② 过滤器之间只通过管道（缓冲区或队列）传递数据，不共享状态；
+③ 过滤器通常不知道前后具体是哪个过滤器，也不知道数据的最终来源和去向；
+④ 过滤器的替换或顺序调整不应影响其他过滤器。
+
+理由：题中（a）说明每个步骤独立，且步骤之间用缓冲区或队列传递数据，符合“过滤器—管道—过滤器”的连接方式；（b）说明模块只依赖输入、输出数据格式，不知道数据来源和最终去向，符合过滤器相互独立、通过数据流解耦的特征；（c）说明模块可替换、处理顺序可调整而不影响其他模块，体现了管道-过滤器风格良好的可修改性和复用性。`,
+        explanation: "参考答案已根据题目要求补充完整。"
+      },
+      {
+        id: "arch-app-07",
+        source: "综合应用复习题 · 第7题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某电商平台即将迎来“双十一”大促，计划上线全新的“秒杀抢购系统”。技术团队对该系统提出了三条核心要求：
+（a）大促期间（凌晨 00:00-02:00），预计有 100 万用户同时在线抢购，要求 99% 的抢购请求在 1 秒内返回结果；
+（b）若秒杀主节点因流量过载崩溃，系统须在 30 秒内自动切换到备用节点，用户端不能出现报错，且已扣减的库存数据不能丢失或超卖；
+（c）平台经常在节假日调整“秒杀优惠规则”，要求研发团队能够对规则模块进行自动化测试快速验证，且测试时能与底层的库存、支付模块隔离。
+
+根据上述描述，回答以下问题：
+（1）请判断（a）（b）（c）分别主要对应哪个质量属性。
+（2）请为要求（a）（b）（c）分别设计完整的质量属性场景（按六元组逐项写出）`,
+        referenceAnswer: `（1）质量属性判断：
+（a）性能（Performance，特别是响应性能/吞吐能力）。
+（b）可用性与可恢复性（Availability / Recoverability），同时包含可靠性和数据完整性要求。
+（c）可测试性（Testability），并与可修改性有关。
+
+（2）质量属性场景（六元组）：
+
+（a）性能场景
+• 刺激源：参加大促抢购的 100 万在线用户。
+• 刺激：用户同时发起抢购请求。
+• 制品：秒杀抢购系统。
+• 环境：双十一大促期间（凌晨 00:00–02:00）的高并发运行环境。
+• 响应：系统接收请求，完成库存校验、订单处理和结果返回。
+• 响应度量：至少 99% 的抢购请求在 1 秒内返回结果。
+
+（b）可用性/可恢复性场景
+• 刺激源：主节点过载或发生故障。
+• 刺激：秒杀主节点因流量过载而崩溃。
+• 制品：秒杀主节点、备用节点及库存数据。
+• 环境：系统正常运行期间发生节点故障。
+• 响应：系统自动切换至备用节点，继续提供服务；用户端不出现报错；已扣减库存不丢失、不超卖。
+• 响应度量：在 30 秒内完成切换；用户可见错误数为 0；库存数据丢失数和超卖数均为 0。
+
+（c）可测试性场景
+• 刺激源：研发或测试人员。
+• 刺激：节假日调整“秒杀优惠规则”后执行自动化测试。
+• 制品：秒杀优惠规则模块。
+• 环境：与生产库存、支付模块隔离的自动化测试环境。
+• 响应：测试系统加载规则模块并执行自动化测试，返回可验证的测试结果，不依赖库存和支付模块。
+• 响应度量：全部规则测试可自动完成并在项目约定时限内得到结果；测试期间对库存、支付模块的直接依赖数为 0。`,
+        explanation: "参考答案已根据题目要求补充完整。"
+      },
+      {
+        id: "arch-app-08",
+        source: "综合应用复习题 · 第8题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某银行正在开发新一代“核心交易与结算系统”。系统架构师提出了以下两条需求：
+（a）在双十一等促销日，系统可能会面临比平时高 10 倍的并发交易请求。系统必须保证在峰值负载下，交易的成功率不低于 99.99%，且单笔交易的平均响应时间必须控制在 500 毫秒以内。
+（b）如果系统的核心交易节点发生意外宕机，或者遭遇勒索病毒导致数据损坏，系统应能够在 3 分钟内自动恢复到最近的正常备份状态，且在此期间客户的资金数据绝不能出错。
+
+根据上述描述，请回答如下问题：
+（1）请判断需求（a）和（b）分别主要对应哪种软件质量属性？
+（2）请为需求（a）和（b）分别设计一个完整的质量属性场景（按六元组逐项写出）。`,
+        referenceAnswer: `（1）质量属性判断：
+（a）主要对应性能（Performance / Performance Efficiency），同时包含可靠性和事务成功率要求。
+（b）主要对应可用性与可恢复性（Availability / Recoverability），同时包含安全性和数据完整性要求。
+
+（2）质量属性场景（六元组）：
+
+（a）性能场景
+• 刺激源：双十一等促销日的并发交易用户和外部交易请求。
+• 刺激：系统收到约为平时 10 倍的并发交易请求。
+• 制品：核心交易与结算系统。
+• 环境：双十一促销日的峰值负载环境。
+• 响应：系统正常处理交易请求并返回交易结果，不发生服务失效。
+• 响应度量：交易成功率不低于 99.99%；单笔交易平均响应时间不超过 500 毫秒。
+
+（b）可用性与可恢复性场景
+• 刺激源：硬件/节点故障、勒索病毒或数据损坏。
+• 刺激：核心交易节点意外宕机，或遭勒索病毒导致数据损坏。
+• 制品：核心交易节点、备份系统及客户资金数据。
+• 环境：系统生产运行期间发生故障。
+• 响应：系统自动切换到正常备份并恢复服务，客户资金数据保持正确。
+• 响应度量：在 3 分钟内恢复到最近的正常备份状态；资金数据错误数为 0。`,
+        explanation: "参考答案已根据题目要求补充完整。"
+      },
+      {
+        id: "arch-app-09",
+        source: "综合应用复习题 · 第9题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某软件公司要开发一套跨平台的桌面 UI 组件库。目前系统只考虑按钮（Button）和文本框（TextField）两种组件。为了适应不同操作系统的视觉风格，这两个组件都需要支持 Windows（Win）和 Mac 两种主题系列。其中 Win 系列包含 Win 按钮和 Win 文本框，Mac 系列包含 Mac 按钮和 Mac 文本框。
+请使用抽象工厂模式解决上述问题，画出对应的类图（需标出工厂方法），并写出每个类的角色。`,
+        referenceAnswer: `（1）类图结构（文字表示）：
+
+                    Client
+                       │
+                       ▼
+               <<abstract>>
+               AbstractFactory
+          + createButton(): Button
+          + createTextField(): TextField
+                    △
+              ┌─────┴─────┐
+        WinFactory       MacFactory
+     createButton()     createButton()
+     createTextField()  createTextField()
+
+<<abstract>> Button          <<abstract>> TextField
+       △                           △
+ ┌─────┴─────┐               ┌─────┴─────┐
+WinButton  MacButton        WinTextField  MacTextField
+
+WinFactory 创建 WinButton、WinTextField；
+MacFactory 创建 MacButton、MacTextField。
+
+（2）各类的角色：
+• AbstractFactory（抽象工厂）：声明创建一类产品族的抽象接口，包含工厂方法 createButton() 和 createTextField()。
+• WinFactory、MacFactory（具体工厂）：实现抽象工厂，分别创建 Windows 系列和 Mac 系列的具体产品。
+• Button、TextField（抽象产品）：分别定义按钮和文本框产品的公共接口。
+• WinButton、MacButton（具体产品）：实现按钮接口，分别对应 Windows 和 Mac 视觉风格。
+• WinTextField、MacTextField（具体产品）：实现文本框接口，分别对应 Windows 和 Mac 视觉风格。
+• Client（客户端）：只依赖抽象工厂和抽象产品，通过具体工厂一次性获得同一主题系列的按钮与文本框，不直接依赖具体产品类。`,
+        explanation: "参考答案已根据题目要求补充完整。"
+      },
+      {
+        id: "arch-app-10",
+        source: "综合应用复习题 · 第10题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某绘图软件需要绘制不同的几何图形（如圆形 Circle、方形 Square），并且每个图形都可以拥有不同的颜色（如红色 Red、蓝色 Blue）。如果采用传统的多重继承，会导致类数量的急剧膨胀（如 RedCircle, BlueSquare 等）。为了支持图形和颜色的独立扩展，架构师决定采用设计模式进行重构。
+请使用桥接模式解决上述问题，画出对应的类图，并写出每个类的角色。`,
+        referenceAnswer: `（1）类图结构（文字表示）：
+
+                    Client
+                       │
+                       ▼
+                 Shape（抽象部分）
+             + draw() 抽象方法
+             + setColor(Color)
+                      ◆
+                      │ 聚合/组合颜色实现
+                      ▼
+               Color（实现部分）
+             + applyColor()
+                △             △
+         Circle   Square    Red   Blue
+
+具体关系：
+Shape 持有 Color 抽象接口；Circle、Square 是形状的扩展；
+Red、Blue 是颜色的具体实现。
+
+（2）各类的角色：
+• Shape（抽象部分/Abstraction）：定义图形的公共接口和绘制操作，并持有 Color 实现部分引用。
+• Circle、Square（扩展抽象部分/RefinedAbstraction）：扩展 Shape，分别描述圆形和方形的绘制逻辑。
+• Color（实现部分/Implementor）：定义颜色相关操作的接口。
+• Red、Blue（具体实现部分/ConcreteImplementor）：实现具体颜色处理逻辑。
+• Client（客户端）：创建具体图形和具体颜色，通过组合建立桥接关系，并可独立替换图形或颜色。
+
+桥接方式是把“图形种类”和“颜色实现”两个独立变化维度组合起来，而不是用多重继承生成 RedCircle、BlueSquare 等大量子类。新增图形时只需增加 Shape 子类，新增颜色时只需增加 Color 实现类，二者可以独立扩展。`,
+        explanation: "参考答案已根据题目要求补充完整。"
+      },
+      {
+        id: "arch-app-11",
+        source: "综合应用复习题 · 第11题",
+        subject: "architecture",
+        category: "comprehensiveApplication",
+        type: "short",
+        stem: `某电商系统的购物车模块需要计算订单的运费。目前系统支持三种运费计算规则：普通快递（按重量计费）、特快专递（按距离计费）、以及针对偏远地区的固定运费。随着业务发展，未来可能还会引入新的物流公司和计费算法。架构师要求系统能够灵活切换计费算法，且新增算法时不需要修改原有代码。
+请使用策略模式解决上述问题，画出对应的类图，并写出每个类的角色。`,
+        referenceAnswer: `（1）类图结构（文字表示）：
+
+                    Client
+                       │
+                       ▼
+             ShippingFeeContext
+                 上下文/环境
+             - strategy: FreightStrategy
+             + setStrategy(FreightStrategy)
+             + calculate(order)
+                       ◆
+                       ▼
+                FreightStrategy
+                 + calculateFee(order)
+                         △
+          ┌──────────────┼──────────────┐
+ NormalExpress    ExpressDelivery   RemoteAreaFixed
+   Strategy            Strategy          Strategy
+
+（2）各类的角色：
+• FreightStrategy（抽象策略）：声明所有运费算法的统一接口 calculateFee(order)。
+• NormalExpressStrategy（具体策略）：实现普通快递算法，按重量计算运费。
+• ExpressDeliveryStrategy（具体策略）：实现特快专递算法，按距离计算运费。
+• RemoteAreaFixedStrategy（具体策略）：实现偏远地区固定运费算法。
+• ShippingFeeContext（上下文/环境）：持有当前 FreightStrategy 对象，对外提供统一的运费计算入口，并把计算请求委托给当前策略。
+• Client（客户端）：根据物流方式创建并设置相应策略，然后调用上下文计算运费。
+
+工作过程：Client 选择具体运费策略并注入 ShippingFeeContext；调用 calculate(order) 时，上下文调用 strategy.calculateFee(order)。新增物流公司或算法时，只需新增一个实现 FreightStrategy 的具体策略类，并在客户端选择该策略，无需修改原有策略类和上下文的计算逻辑，符合开闭原则。`,
+        explanation: "参考答案已根据题目要求补充完整。"
       }
     ];
 
@@ -3993,7 +6075,8 @@
       ["intensive-24", ["sprint-24"]],
       ["intensive-25", ["sprint-25"]],
       ["intensive-30", ["exam-30"]],
-      ["normalization-05", ["normalization-06"]]
+      ["normalization-05", ["normalization-06"]],
+      ["arch-33", ["arch-36"]]
     ];
 
     const QUESTION_ALIASES = {};
@@ -4005,9 +6088,12 @@
       });
     });
 
-    const QUESTIONS = RAW_QUESTIONS.filter(
-      (question) => !DUPLICATE_QUESTION_IDS.has(question.id)
-    );
+    const QUESTIONS = RAW_QUESTIONS
+      .filter((question) => !DUPLICATE_QUESTION_IDS.has(question.id))
+      .map((question) => ({
+        ...question,
+        subject: question.subject || "database"
+      }));
     const QUESTION_IDS = new Set(QUESTIONS.map((question) => question.id));
 
     const CATEGORY_ORDER = [
@@ -4020,7 +6106,9 @@
       "exam",
       "exam2",
       "shortAnswer",
-      "algebra"
+      "algebra",
+      "architecture",
+      "comprehensiveApplication"
     ];
 
     const CATEGORY_META = {
@@ -4034,11 +6122,34 @@
       exam: { label: "考前复习", badge: "exam" },
       exam2: { label: "考前复习Ⅱ", badge: "exam" },
       shortAnswer: { label: "简答题", badge: "short-answer" },
-      algebra: { label: "关系代数", badge: "algebra" }
+      algebra: { label: "关系代数", badge: "algebra" },
+      architecture: { label: "软件体系结构", badge: "architecture" },
+      comprehensiveApplication: { label: "综合应用复习题", badge: "short-answer" }
+    };
+
+    const SUBJECT_META = {
+      database: {
+        label: "数据库",
+        subtitle: "数据库设计、SQL、关系代数与规范化",
+        note:
+          '已从累计 <strong>143 条题目记录</strong>中合并 <strong>26 道内容重复或几乎相同的题目</strong>，保留 <strong>117 道题</strong>。原分组、题号、顺序和题目内容均保持不变；旧题号中的作答记录会自动迁移到保留下来的版本。'
+      },
+      architecture: {
+        label: "软件体系结构",
+        subtitle: "体系结构风格、设计模式、UML 与质量属性",
+        note:
+          '共录入 <strong>261 条原题记录</strong>（四批“6.2 客观复习题”250 条、综合应用复习题 11 条）。按截图原样保留题干、选项与答案；原题库删除第 36 题，四批“6.2 客观复习题”删除 <strong>148 道与现题内容完全相同且答案一致的题目</strong>，最终保留 <strong>112 道题</strong>；题干相同但答案或表述不同的版本均保留。综合应用复习题第 5–11 题的参考答案已根据题目要求补充完整。'
+      }
     };
 
     const STORAGE_KEY = "database-question-bank-v1";
-    const TYPE_LABELS = { single: "单选题", fill: "填空题", short: "简答题" };
+    const SUBJECT_STORAGE_KEY = "question-bank-current-subject-v1";
+    const TYPE_LABELS = {
+      single: "单选题",
+      fill: "填空题",
+      judge: "判断题",
+      short: "简答题"
+    };
     const STATUS_LABELS = {
       correct: "回答正确",
       wrong: "回答错误",
@@ -4055,6 +6166,14 @@
 
     let state = loadState();
     saveState();
+    let currentSubject = (() => {
+      try {
+        const saved = localStorage.getItem(SUBJECT_STORAGE_KEY);
+        return SUBJECT_META[saved] ? saved : "database";
+      } catch (error) {
+        return "database";
+      }
+    })();
     let orderMode = "sequential";
     let randomOrder = shuffleCopy(QUESTIONS.map((question) => question.id));
     let filters = {
@@ -4066,6 +6185,8 @@
     let toastTimer = null;
 
     const elements = {
+      subjectSwitch: document.getElementById("subjectSwitch"),
+      scopeNoteText: document.getElementById("scopeNoteText"),
       categoryList: document.getElementById("categoryList"),
       searchInput: document.getElementById("searchInput"),
       typeFilter: document.getElementById("typeFilter"),
@@ -4206,10 +6327,17 @@
       state.mistakes = state.mistakes.filter((item) => item !== id);
     }
 
+    function getSubjectQuestions(subject = currentSubject) {
+      return QUESTIONS.filter((question) => question.subject === subject);
+    }
+
     function getOrderedQuestions() {
-      if (orderMode === "sequential") return QUESTIONS.slice();
+      const subjectQuestions = getSubjectQuestions();
+      if (orderMode === "sequential") return subjectQuestions;
       const byId = new Map(QUESTIONS.map((question) => [question.id, question]));
-      return randomOrder.map((id) => byId.get(id)).filter(Boolean);
+      return randomOrder
+        .map((id) => byId.get(id))
+        .filter((question) => question?.subject === currentSubject);
     }
 
     function getSearchText(question) {
@@ -4270,7 +6398,8 @@
     function formatChoiceAnswer(question, key) {
       if (!key) return "未作答";
       const option = question.options.find((item) => item.key === key);
-      return option ? `${key}. ${option.text}` : key;
+      if (!option) return key;
+      return question.type === "judge" ? option.text : `${key}. ${option.text}`;
     }
 
     function formatFillUserAnswer(draft) {
@@ -4289,7 +6418,7 @@
     }
 
     function checkAnswer(question, draft) {
-      if (question.type === "single") {
+      if (question.type === "single" || question.type === "judge") {
         return draft === question.answer;
       }
       if (!Array.isArray(draft)) return false;
@@ -4307,7 +6436,7 @@
       if (question.type === "short") {
         return typeof draft === "string" && draft.trim().length > 0;
       }
-      if (question.type === "single") {
+      if (question.type === "single" || question.type === "judge") {
         return Boolean(draft);
       }
       return (
@@ -4340,9 +6469,34 @@
       return badges.join("");
     }
 
+    function renderSubjectSwitch() {
+      elements.subjectSwitch.innerHTML = Object.entries(SUBJECT_META)
+        .map(([key, meta]) => {
+          const count = getSubjectQuestions(key).length;
+          return `
+            <button
+              class="subject-btn ${currentSubject === key ? "active" : ""}"
+              type="button"
+              data-subject="${key}"
+              aria-pressed="${currentSubject === key}"
+            >
+              <span class="subject-name">
+                ${meta.label}
+                <small>${meta.subtitle}</small>
+              </span>
+              <span class="subject-count">${count} 题</span>
+            </button>
+          `;
+        })
+        .join("");
+      elements.scopeNoteText.innerHTML = SUBJECT_META[currentSubject].note;
+    }
+
     function renderStats() {
+      const subjectQuestions = getSubjectQuestions();
+      const subjectIds = new Set(subjectQuestions.map((question) => question.id));
       const results = Object.entries(state.results)
-        .filter(([id]) => Boolean(questionById(id)))
+        .filter(([id]) => subjectIds.has(id))
         .map(([, result]) => result);
       const submitted = results.filter(
         (result) => result.status === "correct" || result.status === "wrong"
@@ -4350,23 +6504,26 @@
       const correct = submitted.filter((result) => result.status === "correct").length;
       const accuracy = submitted.length ? Math.round((correct / submitted.length) * 100) : 0;
 
-      elements.statTotal.textContent = String(QUESTIONS.length);
+      elements.statTotal.textContent = String(subjectQuestions.length);
       elements.statDone.textContent = String(results.length);
       elements.statCorrect.textContent = String(correct);
       elements.statAccuracy.textContent = `${accuracy}%`;
 
-      elements.progressText.textContent = `${results.length} / ${QUESTIONS.length}`;
-      elements.progressFill.style.width = `${(results.length / QUESTIONS.length) * 100}%`;
+      elements.progressText.textContent = `${results.length} / ${subjectQuestions.length}`;
+      elements.progressFill.style.width = `${(results.length / subjectQuestions.length) * 100}%`;
     }
 
     function renderCategories() {
+      const subjectQuestions = getSubjectQuestions();
       const categories = [
-        { key: "all", label: "全部题目", count: QUESTIONS.length },
-        ...CATEGORY_ORDER.map((key) => ({
-          key,
-          label: CATEGORY_META[key].label,
-          count: QUESTIONS.filter((question) => question.category === key).length
-        }))
+        { key: "all", label: "全部题目", count: subjectQuestions.length },
+        ...CATEGORY_ORDER
+          .map((key) => ({
+            key,
+            label: CATEGORY_META[key].label,
+            count: subjectQuestions.filter((question) => question.category === key).length
+          }))
+          .filter((category) => category.count > 0)
       ];
       elements.categoryList.innerHTML = categories
         .map(
@@ -4469,7 +6626,7 @@
             ${draft === option.key ? "checked" : ""}
             ${locked ? "disabled" : ""}
           >
-          <span class="option-letter">${option.key}</span>
+          <span class="option-letter">${option.displayKey || option.key}</span>
           <span class="option-text">${formatText(option.text)}</span>
         </label>
       `;
@@ -4539,13 +6696,13 @@
       const marks = { correct: "✓", wrong: "×", revealed: "i", answered: "✓" };
       const correctAnswer = isShort
         ? question.referenceAnswer || "暂无参考答案"
-        : question.type === "single"
+        : question.type === "single" || question.type === "judge"
           ? formatChoiceAnswer(question, question.answer)
           : formatFillCorrectAnswer(question);
       const userAnswer = result
         ? isShort
           ? String(state.drafts[question.id] || "")
-          : question.type === "single"
+          : question.type === "single" || question.type === "judge"
             ? formatChoiceAnswer(question, state.drafts[question.id])
             : formatFillUserAnswer(state.drafts[question.id])
         : "";
@@ -4596,7 +6753,7 @@
         getResultStatusClass(result) || (!result && isMistake(question.id) ? "result-mistake" : "");
       const categoryMeta = CATEGORY_META[question.category];
       const interaction =
-        question.type === "single"
+        question.type === "single" || question.type === "judge"
           ? `<div class="options">${question.options.map((option) => renderOption(question, option)).join("")}</div>`
           : question.type === "fill"
             ? renderFillInputs(question)
@@ -4654,11 +6811,13 @@
           ? " · 单选题"
           : filters.type === "fill"
             ? " · 填空题"
-            : filters.type === "short"
-              ? " · 简答题"
-              : "";
+            : filters.type === "judge"
+              ? " · 判断题"
+              : filters.type === "short"
+                ? " · 简答题"
+                : "";
       elements.contentTitle.textContent = `${currentCategory}${filterSuffix}`;
-      elements.visibleCount.textContent = `当前显示 ${visible.length} / ${QUESTIONS.length} 题`;
+      elements.visibleCount.textContent = `当前显示 ${visible.length} / ${getSubjectQuestions().length} 题`;
 
       if (!visible.length) {
         elements.questionList.innerHTML = `
@@ -4686,6 +6845,7 @@
     }
 
     function renderAll() {
+      renderSubjectSwitch();
       renderStats();
       renderCategories();
       renderAnswerSheet();
@@ -4783,6 +6943,19 @@
       renderAll();
     }
 
+    function switchSubject(subject) {
+      if (!SUBJECT_META[subject] || subject === currentSubject) return;
+      currentSubject = subject;
+      filters = { category: "all", type: "all", status: "all", search: "" };
+      try {
+        localStorage.setItem(SUBJECT_STORAGE_KEY, subject);
+      } catch (error) {
+        // 无法写入时仍允许在当前页面切换科目。
+      }
+      renderAll();
+      showToast(`已切换到“${SUBJECT_META[subject].label}”题库。`);
+    }
+
     function jumpToQuestion(id) {
       const isHidden = !getVisibleQuestions().some((question) => question.id === id);
       if (isHidden) {
@@ -4802,6 +6975,12 @@
       if (!button) return;
       filters.category = button.dataset.category;
       renderAll();
+    });
+
+    elements.subjectSwitch.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-subject]");
+      if (!button) return;
+      switchSubject(button.dataset.subject);
     });
 
     elements.searchInput.addEventListener("input", (event) => {
